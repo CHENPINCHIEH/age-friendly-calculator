@@ -70,6 +70,29 @@
     BlinkMacSystemFont, Roboto, "Microsoft JhengHei", "Heiti TC", sans-serif;
 }
 
+/* 移除手機點擊時的藍色/灰色高亮遮罩 */
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* 針對過場 GIF / 圖片與按鈕，避免點按後殘留框線與長按選取 */
+.splash-overlay,
+.splash-overlay img,
+img[src*=".gif"],
+button {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  outline: none;
+}
+
+/* 若仍想保留鍵盤操作的可及性，只對非滑鼠/觸控焦點拿掉框線 */
+button:focus:not(:focus-visible),
+img:focus:not(:focus-visible) {
+  outline: none;
+}
+
 *,
 *::before,
 *::after {
