@@ -56,6 +56,20 @@
   };
 
   let announcerTimerId = null;
+  let ingotVariantIndex = 0;
+
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  const REDUCED_MOTION_QUERY = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const MAX_CONCURRENT_BURSTS_PER_BTN = 6;
+  const INGOT_VARIANTS = Object.freeze([
+    'ingot-pop-v0',
+    'ingot-pop-v1',
+    'ingot-pop-v2',
+  ]);
+  const SPARKLE_STARS = Object.freeze(['sparkle-s1', 'sparkle-s2', 'sparkle-s3']);
+  const SPARKLE_DOTS = Object.freeze(['sparkle-d1', 'sparkle-d2', 'sparkle-d3']);
+  let cachedIngotSvgTemplate = null;
+  let cachedStarSvgTemplate = null;
 
   /**
    * Formats integer currency/counts for Traditional Chinese readability.
@@ -193,6 +207,138 @@
   }
 
   /**
+   * Returns a lightweight clone of the minimalist inline golden ingot (小元寶) SVG.
+   * Built via safe DOM APIs without <defs> IDs so concurrent bursts remain valid.
+   * @returns {Node}
+   */
+  function cloneGoldenIngotSvg() {
+    if (!cachedIngotSvgTemplate) {
+      const svg = document.createElementNS(SVG_NS, 'svg');
+      svg.setAttribute('viewBox', '0 0 52 36');
+      svg.setAttribute('class', 'ingot-svg');
+      svg.setAttribute('aria-hidden', 'true');
+      svg.setAttribute('focusable', 'false');
+
+      const crown = document.createElementNS(SVG_NS, 'path');
+      crown.setAttribute('d', 'M14 15.5C15.5 7.5 36.5 7.5 38 15.5Z');
+      crown.setAttribute('fill', '#ffe27a');
+      crown.setAttribute('stroke', '#8a5a00');
+      crown.setAttribute('stroke-width', '2.2');
+      crown.setAttribute('stroke-linejoin', 'round');
+
+      const body = document.createElementNS(SVG_NS, 'path');
+      body.setAttribute(
+        'd',
+        'M4 13.5C9.5 16.5 17 17.8 26 17.8C35 17.8 42.5 16.5 48 13.5C46.5 24.5 39.5 31 26 31C12.5 31 5.5 24.5 4 13.5Z'
+      );
+      body.setAttribute('fill', '#f4c238');
+      body.setAttribute('stroke', '#8a5a00');
+      body.setAttribute('stroke-width', '2.2');
+      body.setAttribute('stroke-linejoin', 'round');
+
+      const shade = document.createElementNS(SVG_NS, 'path');
+      shade.setAttribute(
+        'd',
+        'M10 22.8C14.8 27.2 20.5 29.2 26 29.2C31.5 29.2 37.2 27.2 42 22.8C36.8 25.5 31.6 26.6 26 26.6C20.4 26.6 15.2 25.5 10 22.8Z'
+      );
+      shade.setAttribute('fill', '#d69815');
+
+      const gleam = document.createElementNS(SVG_NS, 'path');
+      gleam.setAttribute('d', 'M20 12.2C22.4 10.6 26.2 10.2 29.6 11');
+      gleam.setAttribute('fill', 'none');
+      gleam.setAttribute('stroke', '#fffdf2');
+      gleam.setAttribute('stroke-width', '2');
+      gleam.setAttribute('stroke-linecap', 'round');
+
+      svg.appendChild(crown);
+      svg.appendChild(body);
+      svg.appendChild(shade);
+      svg.appendChild(gleam);
+      cachedIngotSvgTemplate = svg;
+    }
+
+    return cachedIngotSvgTemplate.cloneNode(true);
+  }
+
+  /**
+   * Returns a lightweight clone of a minimalist 4-point golden sparkle SVG.
+   * @returns {Node}
+   */
+  function cloneSparkleStarSvg() {
+    if (!cachedStarSvgTemplate) {
+      const svg = document.createElementNS(SVG_NS, 'svg');
+      svg.setAttribute('viewBox', '0 0 16 16');
+      svg.setAttribute('class', 'sparkle-svg');
+      svg.setAttribute('aria-hidden', 'true');
+      svg.setAttribute('focusable', 'false');
+
+      const star = document.createElementNS(SVG_NS, 'path');
+      star.setAttribute(
+        'd',
+        'M8 1L9.7 6.3L15 8L9.7 9.7L8 15L6.3 9.7L1 8L6.3 6.3Z'
+      );
+      star.setAttribute('fill', '#fff4c2');
+      star.setAttribute('stroke', '#b57f0a');
+      star.setAttribute('stroke-width', '0.9');
+      star.setAttribute('stroke-linejoin', 'round');
+
+      svg.appendChild(star);
+      cachedStarSvgTemplate = svg;
+    }
+
+    return cachedStarSvgTemplate.cloneNode(true);
+  }
+
+  /**
+   * Spawns a single floating golden ingot (小元寶) accompanied by a subtle
+   * radiating burst of 4-point golden stars and glints without blocking taps.
+   * @param {HTMLButtonElement} btn
+   */
+  function spawnGoldenIngotBurst(btn) {
+    if (REDUCED_MOTION_QUERY.matches) {
+      return;
+    }
+
+    const activeBursts = btn.querySelectorAll('.ingot-burst');
+    if (activeBursts.length >= MAX_CONCURRENT_BURSTS_PER_BTN) {
+      activeBursts[0].remove();
+    }
+
+    const variantClass = INGOT_VARIANTS[ingotVariantIndex % INGOT_VARIANTS.length];
+    ingotVariantIndex += 1;
+
+    const burst = document.createElement('span');
+    burst.className = 'ingot-burst';
+    burst.setAttribute('aria-hidden', 'true');
+
+    // Subtle 4-point star sparkles
+    for (const starClass of SPARKLE_STARS) {
+      const star = document.createElement('span');
+      star.className = `sparkle-star ${starClass}`;
+      star.appendChild(cloneSparkleStarSvg());
+      burst.appendChild(star);
+    }
+
+    // Subtle tiny golden glint dots
+    for (const dotClass of SPARKLE_DOTS) {
+      const dot = document.createElement('span');
+      dot.className = `sparkle-dot ${dotClass}`;
+      burst.appendChild(dot);
+    }
+
+    // Single main golden ingot (小元寶)
+    const ingot = document.createElement('span');
+    ingot.className = `ingot-main ${variantClass}`;
+    ingot.appendChild(cloneGoldenIngotSvg());
+    burst.appendChild(ingot);
+
+    btn.appendChild(burst);
+    window.setTimeout(() => {
+      burst.remove();
+    }, 780);
+  }
+
+  /**
    * Triggers a brief tactile pressed state on a tapped button.
    * @param {HTMLButtonElement} btn
    */
@@ -246,6 +392,7 @@
       state.totalCount += 1;
       state.totalPrice += price;
       flashTapFeedback(btn);
+      spawnGoldenIngotBurst(btn);
       renderSummary(true);
       announce(
         `已加入${CATEGORY_LABELS[category]} ${price} 元，目前總數 ${state.totalCount}，總價 ${state.totalPrice} 元`
