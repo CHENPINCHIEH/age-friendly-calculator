@@ -2,6 +2,10 @@
 
 (() => {
   const STORAGE_KEY = 'tw_breakfast_pos_buttons_v1';
+  const INTRO_SESSION_KEY = 'tw_breakfast_pos_intro_seen_v1';
+  // Duration (ms) to display the full-screen GIF for one playthrough before fading out.
+  // Adjust this value if your animated GIF has a different single-loop duration.
+  const GIF_PLAY_DURATION_MS = 2400;
   const MIN_PRICE = 1;
   const MAX_PRICE = 9999;
   const MAX_BUTTONS_PER_CATEGORY = 24;
@@ -35,6 +39,11 @@
     calculatorView: document.getElementById('calculator-view'),
     editView: document.getElementById('edit-view'),
     editViewHeading: document.getElementById('edit-view-heading'),
+    brandIconBtn: document.getElementById('brand-icon-btn'),
+    brandIconImg: document.getElementById('brand-icon-img'),
+    gifOverlay: document.getElementById('gif-overlay'),
+    gifOverlayImg: document.getElementById('gif-overlay-img'),
+    gifOverlayCloseBtn: document.getElementById('gif-overlay-close-btn'),
     openEditBtn: document.getElementById('open-edit-btn'),
     closeEditBtn: document.getElementById('close-edit-btn'),
     totalCountEl: document.getElementById('total-count'),
@@ -57,6 +66,10 @@
 
   let announcerTimerId = null;
   let ingotVariantIndex = 0;
+  let gifOverlayAutoCloseId = null;
+  let gifOverlayCloseFallbackId = null;
+  let gifOverlayClosing = false;
+  let lastOverlayTrigger = null;
 
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const REDUCED_MOTION_QUERY = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -625,6 +638,145 @@
     dom.newPriceInput.focus();
   }
 
+  /**
+   * Builds a replay-friendly URL for the brand GIF/image so animated GIFs
+   * restart cleanly from frame 1 when opened in full screen on HTTP/HTTPS.
+   * @returns {string}
+   */
+  function getBrandMediaReplaySrc() {
+    const baseSrc =
+      (dom.brandIconImg && dom.brandIconImg.getAttribute('src')) ||
+      'brand-icon.jpg';
+    if (
+      window.location.protocol === 'http:' ||
+      window.location.protocol === 'https:'
+    ) {
+      const separator = baseSrc.includes('?') ? '&' : '?';
+      return `${baseSrc}${separator}play=${Date.now()}`;
+    }
+    return baseSrc;
+  }
+
+  /** Clears any active timers for the full-screen GIF overlay. */
+  function clearGifOverlayTimers() {
+    if (gifOverlayAutoCloseId !== null) {
+      window.clearTimeout(gifOverlayAutoCloseId);
+      gifOverlayAutoCloseId = null;
+    }
+    if (gifOverlayCloseFallbackId !== null) {
+      window.clearTimeout(gifOverlayCloseFallbackId);
+      gifOverlayCloseFallbackId = null;
+    }
+  }
+
+  /**
+   * Closes the full-screen GIF overlay with a smooth fade-out transition
+   * and restores focus safely.
+   */
+  function closeGifOverlay() {
+    if (!dom.gifOverlay || !dom.gifOverlay.open || gifOverlayClosing) {
+      return;
+    }
+    clearGifOverlayTimers();
+    gifOverlayClosing = true;
+    dom.gifOverlay.classList.add('is-closing');
+
+    const finishClose = () => {
+      if (!gifOverlayClosing) {
+        return;
+      }
+      clearGifOverlayTimers();
+      gifOverlayClosing = false;
+      dom.gifOverlay.classList.remove('is-closing');
+      if (dom.gifOverlay.open) {
+        dom.gifOverlay.close();
+      }
+      if (
+        lastOverlayTrigger &&
+        typeof lastOverlayTrigger.focus === 'function' &&
+        lastOverlayTrigger.isConnected
+      ) {
+        lastOverlayTrigger.focus();
+      }
+      lastOverlayTrigger = null;
+    };
+
+    const animations =
+      typeof dom.gifOverlay.getAnimations === 'function'
+        ? dom.gifOverlay.getAnimations()
+        : [];
+    if (animations.length === 0) {
+      finishClose();
+      return;
+    }
+
+    dom.gifOverlay.addEventListener('transitionend', finishClose, {
+      once: true,
+    });
+    gifOverlayCloseFallbackId = window.setTimeout(finishClose, 420);
+  }
+
+  /**
+   * Opens the full-screen GIF overlay, restarts playback from frame 1,
+   * and automatically transitions back after one play cycle.
+   * @param {'intro' | 'manual'} mode
+   * @param {HTMLElement | null} [triggerEl]
+   */
+  function openGifOverlay(mode, triggerEl = null) {
+    if (!dom.gifOverlay || dom.gifOverlay.open) {
+      return;
+    }
+    clearGifOverlayTimers();
+    gifOverlayClosing = false;
+    dom.gifOverlay.classList.remove('is-closing');
+
+    if (mode === 'manual') {
+      lastOverlayTrigger = triggerEl || dom.brandIconBtn;
+      dom.gifOverlayCloseBtn.textContent = '關閉';
+    } else {
+      lastOverlayTrigger = null;
+      dom.gifOverlayCloseBtn.textContent = '進入計算機';
+    }
+
+    // Force fresh playback from frame 1 for animated GIF assets.
+    if (dom.gifOverlayImg) {
+      dom.gifOverlayImg.removeAttribute('src');
+      dom.gifOverlayImg.setAttribute('src', getBrandMediaReplaySrc());
+    }
+
+    if (typeof dom.gifOverlay.showModal === 'function') {
+      dom.gifOverlay.showModal();
+    } else {
+      dom.gifOverlay.setAttribute('open', '');
+    }
+
+    dom.gifOverlayCloseBtn.focus();
+    gifOverlayAutoCloseId = window.setTimeout(
+      closeGifOverlay,
+      GIF_PLAY_DURATION_MS
+    );
+  }
+
+  /**
+   * Shows the full-screen GIF intro transition on the first visit in this tab/session.
+   */
+  function maybeShowFirstVisitIntro() {
+    let alreadySeen = false;
+    try {
+      alreadySeen = window.sessionStorage.getItem(INTRO_SESSION_KEY) === '1';
+      if (!alreadySeen) {
+        window.sessionStorage.setItem(INTRO_SESSION_KEY, '1');
+      }
+    } catch {
+      // If sessionStorage is blocked, play intro once on initial load without throwing.
+      alreadySeen = false;
+    }
+
+    if (!alreadySeen) {
+      openGifOverlay('intro');
+    }
+  }
+
   /** Resets the current order count and price to 0. */
   function handleClearTotals() {
     state.totalCount = 0;
@@ -684,6 +836,31 @@
     dom.openEditBtn.addEventListener('click', openEditView);
     dom.closeEditBtn.addEventListener('click', closeEditView);
 
+    if (dom.brandIconBtn) {
+      dom.brandIconBtn.addEventListener('click', () => {
+        openGifOverlay('manual', dom.brandIconBtn);
+      });
+    }
+
+    if (dom.gifOverlayCloseBtn) {
+      dom.gifOverlayCloseBtn.addEventListener('click', (event) => {
+        event.stopPropagation();
+        closeGifOverlay();
+      });
+    }
+
+    if (dom.gifOverlay) {
+      // Clicking anywhere on the full-screen overlay dismisses it smoothly.
+      dom.gifOverlay.addEventListener('click', () => {
+        closeGifOverlay();
+      });
+      // Intercept native Escape cancel so our smooth fade-out & focus restore run cleanly.
+      dom.gifOverlay.addEventListener('cancel', (event) => {
+        event.preventDefault();
+        closeGifOverlay();
+      });
+    }
+
     dom.selectFoodBtn.addEventListener('click', () =>
       setSelectedCategory('food')
     );
@@ -730,6 +907,7 @@
     renderSummary(false);
     renderCalculatorButtons();
     bindEvents();
+    maybeShowFirstVisitIntro();
   }
 
   init();

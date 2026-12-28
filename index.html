@@ -28,7 +28,23 @@
     <div id="calculator-view" class="view view-calculator">
       <header class="top-bar">
         <div class="brand">
-          <img class="brand-icon-img" src="brand-icon.gif" alt="" width="44" height="44" aria-hidden="true">
+          <button
+            type="button"
+            id="brand-icon-btn"
+            class="brand-icon-btn"
+            aria-label="全螢幕播放早餐店動畫圖示"
+            aria-haspopup="dialog"
+          >
+            <img
+              id="brand-icon-img"
+              class="brand-icon-img"
+              src="brand-icon.gif"
+              alt=""
+              width="44"
+              height="44"
+              aria-hidden="true"
+            >
+          </button>
           <h1 class="brand-title">漢堡妹計算機</h1>
         </div>
         <button type="button" id="open-edit-btn" class="nav-btn" aria-label="編輯價格按鈕">
@@ -173,6 +189,33 @@
         </section>
       </main>
     </div>
+
+    <!-- ==================== FULL-SCREEN GIF OVERLAY ==================== -->
+    <dialog
+      id="gif-overlay"
+      class="gif-overlay"
+      aria-labelledby="gif-overlay-title"
+    >
+      <div class="gif-overlay-inner">
+        <div class="gif-overlay-frame">
+          <img
+            id="gif-overlay-img"
+            class="gif-overlay-img"
+            src="brand-icon.gif"
+            alt="財神享用早餐漢堡動畫"
+            width="507"
+            height="508"
+          >
+        </div>
+        <button
+          type="button"
+          id="gif-overlay-close-btn"
+          class="gif-overlay-close-btn"
+        >
+          進入計算機
+        </button>
+      </div>
+    </dialog>
   </div>
 </body>
 </html>
