@@ -1,0 +1,1360 @@
+/* ==========================================================================
+   Taiwanese Breakfast Shop Calculator (早餐計算機)
+   Bright, colorful, modern, high-contrast responsive POS UI
+   Tuned for latest Android (Pixel 9, Galaxy S24/S25, Z Fold, Galaxy Tab S9/S10)
+   and iOS/iPadOS devices (iPhone 13 mini - 16 Pro Max, iPad mini/Air/Pro)
+   ========================================================================== */
+
+:root {
+  /* Warm sunlit morning surface palette (zero harsh black blocks) */
+  --bg-page: #fffbf5;
+  --bg-card: #ffffff;
+
+  /* Text tokens (WCAG AA/AAA verified on their surfaces) */
+  --text-primary: #3b2618;
+  --text-secondary: #6b5344;
+  --text-on-vivid: #ffffff;
+
+  /* Borders */
+  --border-card: #eedcc8;
+  --border-control: #78716c;
+
+  /* Summary Count panel — Crisp sky blue */
+  --count-bg: #eff6ff;
+  --count-border: #bfdbfe;
+  --count-label: #1e40af;
+  --count-value: #1e3a8a;
+
+  /* Summary Price panel — Warm honey gold */
+  --price-bg: #fef3c7;
+  --price-border: #fcd34d;
+  --price-label: #92400e;
+  --price-value: #9a3412;
+
+  /* Edit nav pill — Warm buttercream amber */
+  --edit-bg: #fef3c7;
+  --edit-bg-hover: #fde68a;
+  --edit-text: #92400e;
+  --edit-border: #d97706;
+
+  /* Food category — Warm sunlit tangerine orange */
+  --food-surface: #fff5eb;
+  --food-surface-border: #fed7aa;
+  --food-bg-top: #cc470a;
+  --food-bg-bot: #b83b08;
+  --food-bg-hover: #a63407;
+  --food-bg-active: #942e06;
+  --food-lip: #7c2d12;
+  --food-label: #9a3412;
+
+  /* Drink category — Fresh morning ocean teal */
+  --drink-surface: #ecfeff;
+  --drink-surface-border: #a5f3fc;
+  --drink-bg-top: #0e7c90;
+  --drink-bg-bot: #0a6275;
+  --drink-bg-hover: #085566;
+  --drink-bg-active: #074957;
+  --drink-lip: #083d4a;
+  --drink-label: #0e5a6d;
+
+  /* Clear & destructive actions — High-contrast coral crimson */
+  --clear-bg-top: #fee2e2;
+  --clear-bg-bot: #fecaca;
+  --clear-bg-hover: #fca5a5;
+  --clear-text: #991b1b;
+  --clear-border: #dc2626;
+  --clear-lip: #b91c1c;
+  --clear-solid: #b91c1c;
+
+  /* Primary Add action — Clean modern royal blue */
+  --add-bg: #1d4ed8;
+  --add-bg-hover: #1e40af;
+  --add-lip: #1e3a8a;
+
+  /* Success / Done action — Fresh emerald green */
+  --done-bg: #15803d;
+  --done-bg-hover: #166534;
+  --done-lip: #14532d;
+
+  /* Focus ring */
+  --focus-ring: #1d4ed8;
+
+  /* Soft warm elevation */
+  --shadow-card: 0 3px 12px rgba(120, 66, 18, 0.08);
+  --shadow-summary: 0 6px 20px rgba(120, 66, 18, 0.11);
+
+  /* Radii & Spacing */
+  --radius-sm: 14px;
+  --radius-md: 18px;
+  --radius-lg: 22px;
+  --gap-sm: 10px;
+  --gap-md: 12px;
+  --gap-lg: 18px;
+
+  /* Typography — Crisp Traditional Chinese system stack for Android & iOS */
+  --font-sans: "PingFang TC", "Noto Sans CJK TC", "Noto Sans TC", -apple-system,
+    BlinkMacSystemFont, Roboto, "Microsoft JhengHei", "Heiti TC", sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+  -webkit-text-size-adjust: 100%;
+  touch-action: manipulation;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100svh;
+  min-height: 100dvh;
+  background-color: var(--bg-page);
+  background-image: radial-gradient(
+      circle at 12% 0%,
+      rgba(254, 215, 170, 0.35),
+      transparent 45%
+    ),
+    radial-gradient(
+      circle at 92% 100%,
+      rgba(165, 243, 252, 0.32),
+      transparent 45%
+    );
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  line-height: 1.4;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+input {
+  font: inherit;
+  touch-action: manipulation;
+}
+
+button {
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Explicit high-contrast focus indicator for keyboard & switch users */
+button:focus-visible,
+input:focus-visible,
+[tabindex="-1"]:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* ==========================================================================
+   App Shell & Views
+   ========================================================================== */
+
+.app-shell {
+  width: 100%;
+  max-width: 1360px;
+  min-height: 100vh;
+  min-height: 100svh;
+  min-height: 100dvh;
+  margin-inline: auto;
+  padding-top: max(10px, env(safe-area-inset-top));
+  padding-right: max(12px, env(safe-area-inset-right));
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
+  padding-left: max(12px, env(safe-area-inset-left));
+  display: flex;
+  flex-direction: column;
+}
+
+.view {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-md);
+}
+
+/* ==========================================================================
+   Top Bar
+   ========================================================================== */
+
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 46px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-primary);
+}
+
+.brand-icon {
+  color: var(--food-bg-top);
+  flex-shrink: 0;
+}
+
+.brand-title,
+.edit-page-title {
+  margin: 0;
+  font-size: clamp(1.2rem, 4.4vw, 1.65rem);
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  color: var(--text-primary);
+}
+
+.nav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 84px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 2px solid var(--edit-border);
+  background-color: var(--edit-bg);
+  color: var(--edit-text);
+  font-size: 1rem;
+  font-weight: 800;
+  box-shadow: 0 2px 0 rgba(180, 83, 9, 0.2);
+}
+
+.nav-btn:hover {
+  background-color: var(--edit-bg-hover);
+}
+
+.nav-btn:active {
+  transform: translateY(1px);
+  box-shadow: none;
+}
+
+/* ==========================================================================
+   Main Calculator View
+   ========================================================================== */
+
+.calc-main {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-md);
+}
+
+/* Bright Colorful Two-Value Summary Display */
+.summary-display {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.32fr);
+  gap: 10px;
+  background-color: var(--bg-card);
+  border-radius: var(--radius-lg);
+  border: 1.5px solid var(--border-card);
+  padding: 10px;
+  box-shadow: var(--shadow-summary);
+}
+
+.summary-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  min-height: 76px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+}
+
+.summary-count {
+  background-color: var(--count-bg);
+  border: 1.5px solid var(--count-border);
+}
+
+.summary-price {
+  background-color: var(--price-bg);
+  border: 1.5px solid var(--price-border);
+}
+
+.summary-label {
+  font-size: clamp(0.9rem, 3.2vw, 1.2rem);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.summary-count .summary-label {
+  color: var(--count-label);
+}
+
+.summary-price .summary-label {
+  color: var(--price-label);
+}
+
+.summary-value {
+  display: block;
+  font-size: clamp(2rem, 8.8vw, 3.1rem);
+  font-weight: 900;
+  line-height: 1.08;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.summary-value-count {
+  color: var(--count-value);
+}
+
+.summary-value-price {
+  color: var(--price-value);
+}
+
+/* POS Categories Board */
+.pos-board {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-md);
+}
+
+.category-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px 12px;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.category-food {
+  flex: 2 1 auto;
+  background-color: var(--food-surface);
+  border: 1.5px solid var(--food-surface-border);
+}
+
+.category-drink {
+  flex: 1 1 auto;
+  background-color: var(--drink-surface);
+  border: 1.5px solid var(--drink-surface-border);
+}
+
+.category-header {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding-inline: 2px;
+}
+
+.category-food .category-header {
+  color: var(--food-label);
+}
+
+.category-drink .category-header {
+  color: var(--drink-label);
+}
+
+.category-icon {
+  flex-shrink: 0;
+}
+
+.category-title {
+  margin: 0;
+  font-size: clamp(1.05rem, 3.6vw, 1.35rem);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+/* Price Buttons Grid */
+.price-grid {
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  align-content: stretch;
+}
+
+.price-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  width: 100%;
+  min-height: 76px;
+  padding: 10px 8px;
+  border-radius: var(--radius-md);
+  border: 2px solid transparent;
+  color: var(--text-on-vivid);
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.price-btn-food {
+  background-color: var(--food-bg-bot);
+  background-image: linear-gradient(
+    180deg,
+    var(--food-bg-top) 0%,
+    var(--food-bg-bot) 100%
+  );
+  box-shadow: 0 5px 0 var(--food-lip), 0 8px 16px rgba(184, 59, 8, 0.24);
+}
+
+.price-btn-food:hover {
+  background-image: none;
+  background-color: var(--food-bg-hover);
+}
+
+.price-btn-food:active,
+.price-btn-food.is-tapped {
+  background-image: none;
+  background-color: var(--food-bg-active);
+  box-shadow: 0 1px 0 var(--food-lip), 0 2px 6px rgba(154, 52, 18, 0.2);
+}
+
+.price-btn-drink {
+  background-color: var(--drink-bg-bot);
+  background-image: linear-gradient(
+    180deg,
+    var(--drink-bg-top) 0%,
+    var(--drink-bg-bot) 100%
+  );
+  box-shadow: 0 5px 0 var(--drink-lip), 0 8px 16px rgba(10, 98, 117, 0.24);
+}
+
+.price-btn-drink:hover {
+  background-image: none;
+  background-color: var(--drink-bg-hover);
+}
+
+.price-btn-drink:active,
+.price-btn-drink.is-tapped {
+  background-image: none;
+  background-color: var(--drink-bg-active);
+  box-shadow: 0 1px 0 var(--drink-lip), 0 2px 6px rgba(10, 98, 117, 0.2);
+}
+
+.price-currency {
+  font-size: clamp(1.25rem, 4.8vw, 1.85rem);
+  font-weight: 700;
+  opacity: 0.92;
+  margin-top: 2px;
+}
+
+.price-amount {
+  font-size: clamp(2rem, 8.6vw, 3.1rem);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+}
+
+.empty-category-note {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 74px;
+  padding: 14px;
+  border-radius: var(--radius-md);
+  border: 2px dashed var(--border-control);
+  background-color: var(--bg-card);
+  color: var(--text-secondary);
+  font-size: 1rem;
+  font-weight: 700;
+  text-align: center;
+  margin: 0;
+}
+
+/* Clear Action Button (Footer) */
+.calc-footer {
+  padding-top: 2px;
+}
+
+.clear-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 64px;
+  padding: 10px 20px;
+  border-radius: var(--radius-md);
+  border: 2.5px solid var(--clear-border);
+  background-color: var(--clear-bg-top);
+  background-image: linear-gradient(
+    180deg,
+    var(--clear-bg-top) 0%,
+    var(--clear-bg-bot) 100%
+  );
+  color: var(--clear-text);
+  font-size: clamp(1.4rem, 5vw, 1.9rem);
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  box-shadow: 0 4px 0 var(--clear-lip), 0 6px 14px rgba(185, 28, 28, 0.16);
+}
+
+.clear-btn:hover {
+  background-image: none;
+  background-color: var(--clear-bg-hover);
+}
+
+.clear-btn:active,
+.clear-btn.is-tapped {
+  background-image: none;
+  background-color: var(--clear-solid);
+  color: var(--text-on-vivid);
+  border-color: var(--clear-solid);
+  box-shadow: 0 1px 0 var(--clear-lip);
+}
+
+.clear-btn-icon {
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   Edit / Settings View
+   ========================================================================== */
+
+.top-bar-edit {
+  padding-bottom: 6px;
+  border-bottom: 2px solid var(--border-card);
+}
+
+.done-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 104px;
+  min-height: 48px;
+  padding: 10px 20px;
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-color: var(--done-bg);
+  color: var(--text-on-vivid);
+  font-size: 1.15rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  box-shadow: 0 3px 0 var(--done-lip);
+}
+
+.done-btn:hover {
+  background-color: var(--done-bg-hover);
+}
+
+.done-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--done-lip);
+}
+
+.edit-main {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-bottom: 18px;
+}
+
+.edit-card {
+  background-color: var(--bg-card);
+  border: 1.5px solid var(--border-card);
+  border-radius: var(--radius-lg);
+  padding: 18px;
+  box-shadow: var(--shadow-card);
+}
+
+.edit-card-title {
+  margin: 0 0 14px;
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.edit-list-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.edit-list-header .edit-card-title {
+  margin: 0;
+}
+
+.badge-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.badge-dot-food {
+  background-color: var(--food-bg-top);
+}
+
+.badge-dot-drink {
+  background-color: var(--drink-bg-top);
+}
+
+/* Add Button Form */
+.add-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.category-picker {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.picker-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 58px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  border: 2.5px solid var(--border-control);
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.picker-food {
+  background-color: var(--food-surface);
+  border-color: var(--food-bg-top);
+  color: var(--food-label);
+}
+
+.picker-drink {
+  background-color: var(--drink-surface);
+  border-color: var(--drink-bg-top);
+  color: var(--drink-label);
+}
+
+.picker-check {
+  display: none;
+  flex-shrink: 0;
+}
+
+.picker-btn.is-selected .picker-check {
+  display: block;
+}
+
+.picker-food.is-selected {
+  background-color: var(--food-bg-bot);
+  border-color: var(--food-lip);
+  color: var(--text-on-vivid);
+  box-shadow: 0 3px 0 var(--food-lip);
+}
+
+.picker-drink.is-selected {
+  background-color: var(--drink-bg-bot);
+  border-color: var(--drink-lip);
+  color: var(--text-on-vivid);
+  box-shadow: 0 3px 0 var(--drink-lip);
+}
+
+.price-input-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: stretch;
+}
+
+.input-wrapper {
+  display: flex;
+  align-items: center;
+  background-color: var(--bg-card);
+  border: 2.5px solid var(--border-control);
+  border-radius: var(--radius-sm);
+  padding-inline: 14px;
+  min-height: 60px;
+}
+
+.input-wrapper:focus-within {
+  border-color: var(--focus-ring);
+}
+
+.input-prefix {
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: var(--text-secondary);
+  margin-right: 6px;
+}
+
+.price-input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 1.6rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  padding-block: 8px;
+}
+
+.price-input::placeholder {
+  color: var(--text-secondary);
+  font-weight: 600;
+  font-size: 1.15rem;
+}
+
+.price-input:focus-visible {
+  outline: none;
+}
+
+.add-submit-btn {
+  min-width: 96px;
+  min-height: 60px;
+  padding: 10px 22px;
+  border-radius: var(--radius-sm);
+  border: 2px solid transparent;
+  background-color: var(--add-bg);
+  color: var(--text-on-vivid);
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  box-shadow: 0 3px 0 var(--add-lip);
+}
+
+.add-submit-btn:hover {
+  background-color: var(--add-bg-hover);
+}
+
+.add-submit-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--add-lip);
+}
+
+.form-feedback {
+  min-height: 1.4em;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.form-feedback.is-error {
+  color: var(--clear-text);
+  background-color: var(--clear-bg-top);
+  border: 1.5px solid var(--clear-border);
+  border-radius: 10px;
+  padding: 10px 14px;
+}
+
+.form-feedback.is-success {
+  color: #166534;
+  background-color: #dcfce7;
+  border: 1.5px solid #15803d;
+  border-radius: 10px;
+  padding: 10px 14px;
+}
+
+/* Existing Button Management Lists */
+.edit-lists-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+.edit-button-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.edit-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border-card);
+  background-color: var(--bg-page);
+}
+
+.edit-item-price {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 88px;
+  min-height: 48px;
+  padding: 6px 14px;
+  border-radius: 10px;
+  color: var(--text-on-vivid);
+  font-size: 1.45rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.edit-item-price-food {
+  background-color: var(--food-bg-bot);
+}
+
+.edit-item-price-drink {
+  background-color: var(--drink-bg-bot);
+}
+
+.delete-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 84px;
+  min-height: 48px;
+  padding: 8px 16px;
+  border-radius: 10px;
+  border: 2px solid var(--clear-border);
+  background-color: var(--clear-bg-top);
+  color: var(--clear-text);
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.delete-btn:hover {
+  background-color: var(--clear-bg-hover);
+}
+
+.delete-btn:active {
+  background-color: var(--clear-solid);
+  color: var(--text-on-vivid);
+}
+
+.edit-empty-item {
+  padding: 18px 12px;
+  text-align: center;
+  color: var(--text-secondary);
+  font-size: 1.05rem;
+  font-weight: 600;
+  border-radius: var(--radius-sm);
+  border: 1.5px dashed var(--border-control);
+}
+
+/* Reset Defaults Utility */
+.reset-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding-top: 4px;
+}
+
+.reset-trigger-btn {
+  min-height: 48px;
+  padding: 10px 20px;
+  border-radius: 999px;
+  border: 2px solid var(--edit-border);
+  background-color: var(--edit-bg);
+  color: var(--edit-text);
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.reset-trigger-btn:hover {
+  background-color: var(--edit-bg-hover);
+}
+
+.reset-confirm-box {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--clear-border);
+  background-color: var(--clear-bg-top);
+}
+
+.reset-confirm-text {
+  color: var(--clear-text);
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.reset-confirm-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.reset-yes-btn,
+.reset-cancel-btn {
+  min-height: 48px;
+  padding: 8px 18px;
+  border-radius: 10px;
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.reset-yes-btn {
+  border: 2px solid var(--clear-solid);
+  background-color: var(--clear-solid);
+  color: var(--text-on-vivid);
+}
+
+.reset-cancel-btn {
+  border: 2px solid var(--border-control);
+  background-color: var(--bg-card);
+  color: var(--text-primary);
+}
+
+/* ==========================================================================
+   Motion & Tactile Feedback (Granular prefers-reduced-motion compliance)
+   ========================================================================== */
+
+@media (prefers-reduced-motion: no-preference) {
+  .price-btn,
+  .clear-btn,
+  .nav-btn,
+  .done-btn,
+  .picker-btn,
+  .delete-btn,
+  .add-submit-btn {
+    transition: transform 90ms ease-out, background-color 110ms ease-out,
+      box-shadow 90ms ease-out;
+  }
+
+  .price-btn:active,
+  .price-btn.is-tapped {
+    transform: translateY(3px) scale(0.97);
+  }
+
+  .clear-btn:active,
+  .clear-btn.is-tapped {
+    transform: translateY(2px) scale(0.985);
+  }
+
+  .summary-value.is-bumped {
+    animation: summary-pop 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @keyframes summary-pop {
+    0% {
+      transform: scale(1);
+    }
+    45% {
+      transform: scale(1.09);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .price-btn,
+  .clear-btn {
+    transition: background-color 100ms ease-out;
+  }
+}
+
+/* ==========================================================================
+   Forced Colors (Windows High Contrast Mode)
+   ========================================================================== */
+
+@media (forced-colors: active) {
+  .summary-display,
+  .summary-item,
+  .category-section,
+  .price-btn,
+  .clear-btn,
+  .nav-btn,
+  .done-btn,
+  .edit-card,
+  .picker-btn,
+  .delete-btn,
+  .add-submit-btn {
+    border: 2px solid ButtonBorder;
+    box-shadow: none;
+    background-image: none;
+  }
+
+  .picker-btn.is-selected {
+    outline: 3px solid Highlight;
+    outline-offset: -3px;
+  }
+}
+
+/* ==========================================================================
+   Responsive Web Design (RWD) — Latest Android, Foldable, iOS & Tablet Models
+   - Compact & Fold Cover: Galaxy Z Fold 6 cover (344px), Galaxy S24/S25 (360px), iPhone 13 mini (375px)
+   - Modern Flagships: iPhone 15/16/Pro (390-402px), Pixel 9/Pro & Galaxy S24+/S25+/Ultra (412px),
+                       iPhone 16 Pro Max (440px), Pixel 9 Pro XL (448px)
+   - Unfolded Foldables: Galaxy Z Fold 6 / Pixel 9 Pro Fold (640-743px)
+   - Portrait Tablets: iPad mini A17 (744px), iPad (768px), Galaxy Tab S9/S10 (800px), Tab S10 Ultra (924px)
+   - Landscape Tablets: iPad mini (1024-1133px), Galaxy Tab S9/S10 (1280px), Tab S10 Ultra (1480px+)
+   ========================================================================== */
+
+/* Ultra-narrow screens / Galaxy Z Fold cover (344px) & 400% zoom reflow (320px) */
+@media (max-width: 359px) {
+  .app-shell {
+    padding-inline: 10px;
+  }
+
+  .summary-display {
+    gap: 8px;
+    padding: 8px;
+  }
+
+  .summary-item {
+    padding: 6px;
+    min-height: 68px;
+  }
+
+  .summary-value {
+    font-size: clamp(1.75rem, 8.2vw, 2.3rem);
+  }
+
+  .category-section {
+    padding: 8px 10px 10px;
+  }
+
+  .price-input-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Standard Flagship Phones: iPhone 15/16/Pro (390-402px), Pixel 9 & Galaxy S24+/S25+/Ultra (412px), Pro Max / XL (440-448px) */
+@media (min-width: 390px) {
+  .app-shell {
+    padding-top: max(12px, env(safe-area-inset-top));
+    padding-right: max(16px, env(safe-area-inset-right));
+    padding-bottom: max(16px, env(safe-area-inset-bottom));
+    padding-left: max(16px, env(safe-area-inset-left));
+  }
+
+  .view,
+  .calc-main,
+  .pos-board {
+    gap: 14px;
+  }
+
+  .summary-display {
+    padding: 12px;
+    gap: 12px;
+  }
+
+  .summary-item {
+    min-height: 86px;
+    padding: 10px 12px;
+  }
+
+  .category-section {
+    padding: 12px 14px 14px;
+    gap: 10px;
+  }
+
+  .price-grid {
+    gap: 12px;
+  }
+
+  .price-btn {
+    min-height: 88px;
+  }
+
+  .clear-btn {
+    min-height: 72px;
+  }
+}
+
+/* Large Android Flagships (Pixel 9 / 9 Pro / 9 Pro XL, Galaxy S24+/S25+/Ultra, iPhone 16 Pro Max) */
+@media (min-width: 412px) and (max-width: 639px) {
+  .summary-value {
+    font-size: clamp(2.4rem, 8.8vw, 3.35rem);
+  }
+
+  .price-btn {
+    min-height: 96px;
+  }
+
+  .price-amount {
+    font-size: clamp(2.45rem, 8.8vw, 3.35rem);
+  }
+
+  .clear-btn {
+    min-height: 76px;
+  }
+}
+
+/* Unfolded Foldables (Galaxy Z Fold 6 / Pixel 9 Pro Fold: 640px - 743px) */
+@media (min-width: 640px) and (max-width: 743px) {
+  .app-shell {
+    padding: 16px 20px 18px;
+  }
+
+  .summary-display {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 14px;
+    gap: 14px;
+  }
+
+  .summary-value {
+    font-size: clamp(2.75rem, 6.5vw, 3.6rem);
+  }
+
+  .pos-board {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: 16px;
+    align-items: stretch;
+  }
+
+  .category-section {
+    height: 100%;
+    padding: 14px 16px 16px;
+  }
+
+  .price-grid-drink {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .price-grid-drink:has(.price-btn:nth-child(3)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .price-btn {
+    min-height: 108px;
+  }
+
+  .price-amount {
+    font-size: clamp(2.5rem, 5.5vw, 3.25rem);
+  }
+
+  .clear-btn {
+    min-height: 76px;
+  }
+
+  .edit-lists-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Portrait Tablets: iPad mini (744px), iPad (768px), Galaxy Tab S9/S10 (800px), Tab S10 Ultra Portrait (924px) */
+@media (min-width: 744px) {
+  .app-shell {
+    padding-top: max(20px, env(safe-area-inset-top));
+    padding-right: max(26px, env(safe-area-inset-right));
+    padding-bottom: max(24px, env(safe-area-inset-bottom));
+    padding-left: max(26px, env(safe-area-inset-left));
+  }
+
+  .view,
+  .calc-main,
+  .pos-board {
+    gap: 20px;
+  }
+
+  .brand-title,
+  .edit-page-title {
+    font-size: 1.85rem;
+  }
+
+  .nav-btn {
+    min-width: 108px;
+    min-height: 50px;
+    font-size: 1.15rem;
+    padding: 10px 18px;
+  }
+
+  .summary-display {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 16px;
+    gap: 18px;
+    border-radius: 26px;
+  }
+
+  .summary-item {
+    min-height: 118px;
+    padding: 14px 20px;
+    border-radius: 18px;
+  }
+
+  .summary-label {
+    font-size: 1.35rem;
+  }
+
+  .summary-value {
+    font-size: clamp(3.4rem, 6.4vw, 4.65rem);
+  }
+
+  .category-section {
+    padding: 16px 20px 20px;
+    gap: 14px;
+    border-radius: 26px;
+  }
+
+  .category-title {
+    font-size: 1.6rem;
+  }
+
+  .category-icon {
+    width: 28px;
+    height: 28px;
+  }
+
+  .price-grid {
+    gap: 16px;
+  }
+
+  .price-grid-food:has(.price-btn:nth-child(5)) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .price-grid-drink:has(.price-btn:nth-child(3)) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .price-btn {
+    min-height: 124px;
+    border-radius: 22px;
+    gap: 4px;
+  }
+
+  .price-currency {
+    font-size: clamp(2.1rem, 3.6vw, 2.75rem);
+  }
+
+  .price-amount {
+    font-size: clamp(3.4rem, 6.2vw, 4.6rem);
+  }
+
+  .clear-btn {
+    min-height: 84px;
+    font-size: 2.1rem;
+    border-radius: 22px;
+  }
+
+  .edit-lists-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .edit-card {
+    padding: 24px;
+  }
+}
+
+/* Landscape Tablets & Large Android Tablets: iPad mini landscape (1024-1133px), Galaxy Tab S9/S10 (1280px), Tab S10 Ultra (1480px+) */
+@media (min-width: 960px) {
+  .app-shell {
+    padding-top: max(18px, env(safe-area-inset-top));
+    padding-right: max(30px, env(safe-area-inset-right));
+    padding-bottom: max(22px, env(safe-area-inset-bottom));
+    padding-left: max(30px, env(safe-area-inset-left));
+  }
+
+  .summary-item {
+    min-height: 108px;
+  }
+
+  .pos-board {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: 22px;
+    align-items: stretch;
+  }
+
+  .category-section {
+    height: 100%;
+  }
+
+  /* Drink stacks 1x2 alongside Food 2x2 so both columns align cleanly without scrolling */
+  .price-grid-drink {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .price-grid-drink:has(.price-btn:nth-child(3)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .price-btn {
+    min-height: 120px;
+  }
+
+  .clear-btn {
+    min-height: 78px;
+  }
+}
+
+/* Compact Landscape Phones (e.g., Android/iPhone rotated horizontally) */
+@media (min-width: 560px) and (max-height: 520px) {
+  .app-shell {
+    padding-block: 8px;
+  }
+
+  .view,
+  .calc-main {
+    gap: 8px;
+  }
+
+  .summary-display {
+    padding: 8px;
+    gap: 8px;
+  }
+
+  .summary-item {
+    min-height: 54px;
+    padding: 4px 10px;
+  }
+
+  .summary-value {
+    font-size: 1.85rem;
+  }
+
+  .pos-board {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .category-section {
+    padding: 8px 10px 10px;
+    gap: 6px;
+  }
+
+  .price-grid-drink {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .price-btn {
+    min-height: 64px;
+  }
+
+  .price-amount {
+    font-size: 1.85rem;
+  }
+
+  .clear-btn {
+    min-height: 54px;
+    font-size: 1.3rem;
+  }
+}

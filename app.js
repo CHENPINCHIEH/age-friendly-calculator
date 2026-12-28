@@ -1,0 +1,582 @@
+'use strict';
+
+(() => {
+  const STORAGE_KEY = 'tw_breakfast_pos_buttons_v1';
+  const MIN_PRICE = 1;
+  const MAX_PRICE = 9999;
+  const MAX_BUTTONS_PER_CATEGORY = 24;
+  const VALID_CATEGORIES = Object.freeze(['food', 'drink']);
+
+  const DEFAULT_BUTTONS = Object.freeze({
+    food: Object.freeze([30, 35, 50, 55]),
+    drink: Object.freeze([20, 25]),
+  });
+
+  const CATEGORY_LABELS = Object.freeze({
+    food: '餐點',
+    drink: '飲料',
+  });
+
+  /** Application state */
+  const state = {
+    buttons: {
+      food: [...DEFAULT_BUTTONS.food],
+      drink: [...DEFAULT_BUTTONS.drink],
+    },
+    totalCount: 0,
+    totalPrice: 0,
+    selectedCategory: 'food',
+    activeView: 'calculator',
+  };
+
+  /** Cached DOM references */
+  const dom = {
+    liveAnnouncer: document.getElementById('live-announcer'),
+    calculatorView: document.getElementById('calculator-view'),
+    editView: document.getElementById('edit-view'),
+    editViewHeading: document.getElementById('edit-view-heading'),
+    openEditBtn: document.getElementById('open-edit-btn'),
+    closeEditBtn: document.getElementById('close-edit-btn'),
+    totalCountEl: document.getElementById('total-count'),
+    totalPriceEl: document.getElementById('total-price'),
+    foodButtonsEl: document.getElementById('food-buttons'),
+    drinkButtonsEl: document.getElementById('drink-buttons'),
+    clearBtn: document.getElementById('clear-btn'),
+    addForm: document.getElementById('add-button-form'),
+    selectFoodBtn: document.getElementById('select-food-btn'),
+    selectDrinkBtn: document.getElementById('select-drink-btn'),
+    newPriceInput: document.getElementById('new-price-input'),
+    formFeedback: document.getElementById('form-feedback'),
+    editFoodList: document.getElementById('edit-food-list'),
+    editDrinkList: document.getElementById('edit-drink-list'),
+    resetDefaultsBtn: document.getElementById('reset-defaults-btn'),
+    resetConfirmBox: document.getElementById('reset-confirm-box'),
+    resetConfirmYes: document.getElementById('reset-confirm-yes'),
+    resetConfirmCancel: document.getElementById('reset-confirm-cancel'),
+  };
+
+  let announcerTimerId = null;
+
+  /**
+   * Formats integer currency/counts for Traditional Chinese readability.
+   * @param {number} value
+   * @returns {string}
+   */
+  function formatNumber(value) {
+    return value.toLocaleString('zh-TW');
+  }
+
+  /**
+   * Validates and sanitizes an array of button prices from untrusted input
+   * (such as localStorage JSON).
+   * @param {unknown} rawList
+   * @param {readonly number[]} fallback
+   * @returns {number[]}
+   */
+  function sanitizePriceList(rawList, fallback) {
+    if (!Array.isArray(rawList)) {
+      return [...fallback];
+    }
+
+    const seen = new Set();
+    const cleaned = [];
+
+    for (const item of rawList) {
+      if (
+        typeof item === 'number' &&
+        Number.isInteger(item) &&
+        item >= MIN_PRICE &&
+        item <= MAX_PRICE &&
+        !seen.has(item)
+      ) {
+        seen.add(item);
+        cleaned.push(item);
+        if (cleaned.length >= MAX_BUTTONS_PER_CATEGORY) {
+          break;
+        }
+      }
+    }
+
+    cleaned.sort((a, b) => a - b);
+    return cleaned;
+  }
+
+  /**
+   * Loads persisted button configuration from localStorage with strict schema validation.
+   * @returns {{food: number[], drink: number[]}}
+   */
+  function loadButtonConfig() {
+    try {
+      const raw = window.localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        return {
+          food: [...DEFAULT_BUTTONS.food],
+          drink: [...DEFAULT_BUTTONS.drink],
+        };
+      }
+
+      const parsed = JSON.parse(raw);
+      if (
+        parsed === null ||
+        typeof parsed !== 'object' ||
+        Array.isArray(parsed)
+      ) {
+        return {
+          food: [...DEFAULT_BUTTONS.food],
+          drink: [...DEFAULT_BUTTONS.drink],
+        };
+      }
+
+      const hasFood = Object.prototype.hasOwnProperty.call(parsed, 'food');
+      const hasDrink = Object.prototype.hasOwnProperty.call(parsed, 'drink');
+
+      return {
+        food: hasFood
+          ? sanitizePriceList(parsed.food, DEFAULT_BUTTONS.food)
+          : [...DEFAULT_BUTTONS.food],
+        drink: hasDrink
+          ? sanitizePriceList(parsed.drink, DEFAULT_BUTTONS.drink)
+          : [...DEFAULT_BUTTONS.drink],
+      };
+    } catch {
+      return {
+        food: [...DEFAULT_BUTTONS.food],
+        drink: [...DEFAULT_BUTTONS.drink],
+      };
+    }
+  }
+
+  /**
+   * Saves the button configuration to localStorage.
+   * Non-sensitive menu configuration only.
+   */
+  function saveButtonConfig() {
+    try {
+      const payload = JSON.stringify({
+        version: 1,
+        food: state.buttons.food,
+        drink: state.buttons.drink,
+      });
+      window.localStorage.setItem(STORAGE_KEY, payload);
+    } catch {
+      // Storage may be unavailable in restricted private browsing modes; keep in-memory state.
+    }
+  }
+
+  /**
+   * Announces a status message via the pre-mounted ARIA live region without moving focus.
+   * @param {string} message
+   */
+  function announce(message) {
+    if (!dom.liveAnnouncer) {
+      return;
+    }
+    if (announcerTimerId !== null) {
+      window.clearTimeout(announcerTimerId);
+    }
+    dom.liveAnnouncer.textContent = '';
+    announcerTimerId = window.setTimeout(() => {
+      dom.liveAnnouncer.textContent = message;
+      announcerTimerId = null;
+    }, 30);
+  }
+
+  /**
+   * Triggers a brief visual bump animation on summary values when reduced motion is not enabled.
+   * @param {HTMLElement} el
+   */
+  function pulseSummaryElement(el) {
+    el.classList.remove('is-bumped');
+    // Force reflow so rapid consecutive taps re-trigger the animation cleanly.
+    void el.offsetWidth;
+    el.classList.add('is-bumped');
+  }
+
+  /**
+   * Triggers a brief tactile pressed state on a tapped button.
+   * @param {HTMLButtonElement} btn
+   */
+  function flashTapFeedback(btn) {
+    btn.classList.add('is-tapped');
+    window.setTimeout(() => {
+      btn.classList.remove('is-tapped');
+    }, 120);
+  }
+
+  /** Updates the top two-value summary display. */
+  function renderSummary(shouldPulse) {
+    dom.totalCountEl.textContent = formatNumber(state.totalCount);
+    dom.totalPriceEl.textContent = `$${formatNumber(state.totalPrice)}`;
+    if (shouldPulse) {
+      pulseSummaryElement(dom.totalCountEl);
+      pulseSummaryElement(dom.totalPriceEl);
+    }
+  }
+
+  /**
+   * Builds a safe calculator price button using native DOM APIs only.
+   * @param {'food' | 'drink'} category
+   * @param {number} price
+   * @returns {HTMLButtonElement}
+   */
+  function createPriceButton(category, price) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `price-btn price-btn-${category}`;
+    btn.dataset.category = category;
+    btn.dataset.price = String(price);
+
+    const currencySpan = document.createElement('span');
+    currencySpan.className = 'price-currency';
+    currencySpan.textContent = '$';
+
+    const amountSpan = document.createElement('span');
+    amountSpan.className = 'price-amount';
+    amountSpan.textContent = String(price);
+
+    const srCategory = document.createElement('span');
+    srCategory.className = 'sr-only';
+    srCategory.textContent = `，${CATEGORY_LABELS[category]}`;
+
+    btn.appendChild(currencySpan);
+    btn.appendChild(amountSpan);
+    btn.appendChild(srCategory);
+
+    btn.addEventListener('click', () => {
+      state.totalCount += 1;
+      state.totalPrice += price;
+      flashTapFeedback(btn);
+      renderSummary(true);
+      announce(
+        `已加入${CATEGORY_LABELS[category]} ${price} 元，目前總數 ${state.totalCount}，總價 ${state.totalPrice} 元`
+      );
+    });
+
+    return btn;
+  }
+
+  /** Renders both Food and Drink button grids on the main calculator view. */
+  function renderCalculatorButtons() {
+    renderCategoryGrid(dom.foodButtonsEl, 'food', state.buttons.food);
+    renderCategoryGrid(dom.drinkButtonsEl, 'drink', state.buttons.drink);
+  }
+
+  /**
+   * Renders a single category grid in the calculator view.
+   * @param {HTMLElement} container
+   * @param {'food' | 'drink'} category
+   * @param {number[]} prices
+   */
+  function renderCategoryGrid(container, category, prices) {
+    const fragment = document.createDocumentFragment();
+
+    if (prices.length === 0) {
+      const note = document.createElement('p');
+      note.className = 'empty-category-note';
+      note.textContent = `尚未設定${CATEGORY_LABELS[category]}按鈕，請按右上角「編輯」新增`;
+      fragment.appendChild(note);
+    } else {
+      for (const price of prices) {
+        fragment.appendChild(createPriceButton(category, price));
+      }
+    }
+
+    container.replaceChildren(fragment);
+  }
+
+  /**
+   * Shows inline status or validation feedback in the Edit View.
+   * @param {string} message
+   * @param {'error' | 'success' | 'clear'} type
+   */
+  function setFormFeedback(message, type) {
+    dom.formFeedback.className = 'form-feedback';
+    dom.formFeedback.removeAttribute('role');
+    dom.formFeedback.textContent = '';
+
+    if (type === 'clear' || !message) {
+      return;
+    }
+
+    if (type === 'error') {
+      dom.formFeedback.classList.add('is-error');
+      dom.formFeedback.setAttribute('role', 'alert');
+    } else if (type === 'success') {
+      dom.formFeedback.classList.add('is-success');
+      dom.formFeedback.setAttribute('role', 'status');
+    }
+
+    dom.formFeedback.textContent = message;
+  }
+
+  /**
+   * Renders the editable list for one category in the Edit View.
+   * @param {HTMLElement} listEl
+   * @param {'food' | 'drink'} category
+   * @param {number[]} prices
+   */
+  function renderEditCategoryList(listEl, category, prices) {
+    const fragment = document.createDocumentFragment();
+
+    if (prices.length === 0) {
+      const emptyLi = document.createElement('li');
+      emptyLi.className = 'edit-empty-item';
+      emptyLi.textContent = '目前沒有按鈕';
+      fragment.appendChild(emptyLi);
+      listEl.replaceChildren(fragment);
+      return;
+    }
+
+    prices.forEach((price, index) => {
+      const li = document.createElement('li');
+      li.className = 'edit-item';
+
+      const priceBadge = document.createElement('span');
+      priceBadge.className = `edit-item-price edit-item-price-${category}`;
+      priceBadge.textContent = `$${price}`;
+
+      const deleteBtn = document.createElement('button');
+      deleteBtn.type = 'button';
+      deleteBtn.className = 'delete-btn';
+      deleteBtn.setAttribute(
+        'aria-label',
+        `刪除 ${CATEGORY_LABELS[category]} $${price}`
+      );
+      deleteBtn.textContent = '刪除';
+
+      deleteBtn.addEventListener('click', () => {
+        handleDeleteButton(category, price, index);
+      });
+
+      li.appendChild(priceBadge);
+      li.appendChild(deleteBtn);
+      fragment.appendChild(li);
+    });
+
+    listEl.replaceChildren(fragment);
+  }
+
+  /** Renders both editable button lists in the Edit View. */
+  function renderEditLists() {
+    renderEditCategoryList(dom.editFoodList, 'food', state.buttons.food);
+    renderEditCategoryList(dom.editDrinkList, 'drink', state.buttons.drink);
+  }
+
+  /**
+   * Deletes an existing price button and keeps focus on a logical control.
+   * @param {'food' | 'drink'} category
+   * @param {number} price
+   * @param {number} deletedIndex
+   */
+  function handleDeleteButton(category, price, deletedIndex) {
+    if (!VALID_CATEGORIES.includes(category)) {
+      return;
+    }
+    state.buttons[category] = state.buttons[category].filter(
+      (item) => item !== price
+    );
+    saveButtonConfig();
+    renderCalculatorButtons();
+    renderEditLists();
+
+    const msg = `已刪除${CATEGORY_LABELS[category]} $${price}`;
+    setFormFeedback(msg, 'success');
+    announce(msg);
+
+    const listEl = category === 'food' ? dom.editFoodList : dom.editDrinkList;
+    const remainingDeleteBtns = listEl.querySelectorAll('.delete-btn');
+    if (remainingDeleteBtns.length > 0) {
+      const nextIndex = Math.min(deletedIndex, remainingDeleteBtns.length - 1);
+      remainingDeleteBtns[nextIndex].focus();
+    } else {
+      dom.newPriceInput.focus();
+    }
+  }
+
+  /**
+   * Updates the selected category in the Edit View add-button form.
+   * @param {'food' | 'drink'} category
+   */
+  function setSelectedCategory(category) {
+    if (!VALID_CATEGORIES.includes(category)) {
+      return;
+    }
+    state.selectedCategory = category;
+
+    const isFood = category === 'food';
+    dom.selectFoodBtn.classList.toggle('is-selected', isFood);
+    dom.selectFoodBtn.setAttribute('aria-pressed', String(isFood));
+
+    dom.selectDrinkBtn.classList.toggle('is-selected', !isFood);
+    dom.selectDrinkBtn.setAttribute('aria-pressed', String(!isFood));
+  }
+
+  /**
+   * Handles adding a new price button with strict integer allow-list validation.
+   * @param {SubmitEvent} event
+   */
+  function handleAddButtonSubmit(event) {
+    event.preventDefault();
+
+    const rawValue = dom.newPriceInput.value.trim();
+    if (rawValue === '') {
+      setFormFeedback('請先輸入金額（例如 40）', 'error');
+      dom.newPriceInput.focus();
+      return;
+    }
+
+    if (!/^[0-9]{1,4}$/.test(rawValue)) {
+      setFormFeedback(`請輸入 ${MIN_PRICE} 到 ${MAX_PRICE} 的正整數`, 'error');
+      dom.newPriceInput.focus();
+      return;
+    }
+
+    const price = Number.parseInt(rawValue, 10);
+    if (!Number.isInteger(price) || price < MIN_PRICE || price > MAX_PRICE) {
+      setFormFeedback(`金額須介於 ${MIN_PRICE} 到 ${MAX_PRICE} 元之間`, 'error');
+      dom.newPriceInput.focus();
+      return;
+    }
+
+    const category = state.selectedCategory;
+    const list = state.buttons[category];
+
+    if (list.includes(price)) {
+      setFormFeedback(
+        `${CATEGORY_LABELS[category]}已經有 $${price} 按鈕了`,
+        'error'
+      );
+      dom.newPriceInput.focus();
+      return;
+    }
+
+    if (list.length >= MAX_BUTTONS_PER_CATEGORY) {
+      setFormFeedback(
+        `${CATEGORY_LABELS[category]}最多可設定 ${MAX_BUTTONS_PER_CATEGORY} 個按鈕`,
+        'error'
+      );
+      return;
+    }
+
+    list.push(price);
+    list.sort((a, b) => a - b);
+    saveButtonConfig();
+    renderCalculatorButtons();
+    renderEditLists();
+
+    dom.newPriceInput.value = '';
+    const msg = `已新增${CATEGORY_LABELS[category]} $${price}`;
+    setFormFeedback(msg, 'success');
+    announce(msg);
+    dom.newPriceInput.focus();
+  }
+
+  /** Resets the current order count and price to 0. */
+  function handleClearTotals() {
+    state.totalCount = 0;
+    state.totalPrice = 0;
+    flashTapFeedback(dom.clearBtn);
+    renderSummary(true);
+    announce('已清除，目前總數 0，總價 0 元');
+  }
+
+  /** Switches between Main Calculator View and Edit View with accessible focus transfer. */
+  function openEditView() {
+    state.activeView = 'edit';
+    dom.calculatorView.hidden = true;
+    dom.editView.hidden = false;
+    setFormFeedback('', 'clear');
+    hideResetConfirm();
+    renderEditLists();
+    dom.editViewHeading.focus();
+  }
+
+  function closeEditView() {
+    state.activeView = 'calculator';
+    dom.editView.hidden = true;
+    dom.calculatorView.hidden = false;
+    hideResetConfirm();
+    renderCalculatorButtons();
+    dom.openEditBtn.focus();
+  }
+
+  function showResetConfirm() {
+    dom.resetDefaultsBtn.hidden = true;
+    dom.resetConfirmBox.hidden = false;
+    dom.resetConfirmCancel.focus();
+  }
+
+  function hideResetConfirm() {
+    dom.resetConfirmBox.hidden = true;
+    dom.resetDefaultsBtn.hidden = false;
+  }
+
+  function handleResetDefaults() {
+    state.buttons.food = [...DEFAULT_BUTTONS.food];
+    state.buttons.drink = [...DEFAULT_BUTTONS.drink];
+    saveButtonConfig();
+    renderCalculatorButtons();
+    renderEditLists();
+    hideResetConfirm();
+    const msg = '已恢復預設的餐點與飲料價格按鈕';
+    setFormFeedback(msg, 'success');
+    announce(msg);
+    dom.resetDefaultsBtn.focus();
+  }
+
+  /** Binds all static event listeners once at startup. */
+  function bindEvents() {
+    dom.clearBtn.addEventListener('click', handleClearTotals);
+    dom.openEditBtn.addEventListener('click', openEditView);
+    dom.closeEditBtn.addEventListener('click', closeEditView);
+
+    dom.selectFoodBtn.addEventListener('click', () =>
+      setSelectedCategory('food')
+    );
+    dom.selectDrinkBtn.addEventListener('click', () =>
+      setSelectedCategory('drink')
+    );
+
+    // Strip non-digit characters on input so elderly users cannot accidentally type symbols
+    dom.newPriceInput.addEventListener('input', () => {
+      const cleaned = dom.newPriceInput.value.replace(/[^0-9]/g, '');
+      if (dom.newPriceInput.value !== cleaned) {
+        dom.newPriceInput.value = cleaned;
+      }
+      if (dom.formFeedback.classList.contains('is-error')) {
+        setFormFeedback('', 'clear');
+      }
+    });
+
+    dom.addForm.addEventListener('submit', handleAddButtonSubmit);
+
+    dom.resetDefaultsBtn.addEventListener('click', showResetConfirm);
+    dom.resetConfirmCancel.addEventListener('click', () => {
+      hideResetConfirm();
+      dom.resetDefaultsBtn.focus();
+    });
+    dom.resetConfirmYes.addEventListener('click', handleResetDefaults);
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && state.activeView === 'edit') {
+        if (!dom.resetConfirmBox.hidden) {
+          hideResetConfirm();
+          dom.resetDefaultsBtn.focus();
+        } else {
+          closeEditView();
+        }
+      }
+    });
+  }
+
+  /** Initializes application state and initial render. */
+  function init() {
+    state.buttons = loadButtonConfig();
+    setSelectedCategory('food');
+    renderSummary(false);
+    renderCalculatorButtons();
+    bindEvents();
+  }
+
+  init();
+})();
