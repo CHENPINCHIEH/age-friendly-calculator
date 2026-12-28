@@ -711,6 +711,8 @@
     clearGifOverlayTimers();
     gifOverlayClosing = true;
     blurAndClearSelection();
+    // Force reflow so opacity transition starts cleanly even if tapped immediately after open.
+    void dom.gifOverlay.offsetWidth;
     dom.gifOverlay.classList.add('is-closing');
 
     const onOverlayTransitionEnd = (event) => {
@@ -728,24 +730,17 @@
       gifOverlayClosing = false;
       gifOverlayOpen = false;
       dom.gifOverlay.classList.remove('is-open', 'is-closing');
+      dom.gifOverlay.hidden = true;
       dom.gifOverlay.setAttribute('aria-hidden', 'true');
       setBackgroundInert(false);
       blurAndClearSelection();
       window.setTimeout(blurAndClearSelection, 0);
     };
 
-    const animations =
-      typeof dom.gifOverlay.getAnimations === 'function'
-        ? dom.gifOverlay.getAnimations()
-        : [];
-    if (animations.length === 0) {
-      // Wait briefly past mobile Safari's synthetic click window before uncovering main view.
-      gifOverlayCloseFallbackId = window.setTimeout(finishClose, 220);
-      return;
-    }
-
     dom.gifOverlay.addEventListener('transitionend', onOverlayTransitionEnd);
-    gifOverlayCloseFallbackId = window.setTimeout(finishClose, 420);
+    // Guaranteed fallback timer ensures the overlay can never get stuck on Safari.
+    const fallbackMs = REDUCED_MOTION_QUERY.matches ? 220 : 380;
+    gifOverlayCloseFallbackId = window.setTimeout(finishClose, fallbackMs);
   }
 
   /**
@@ -768,6 +763,7 @@
       dom.gifOverlayImg.setAttribute('src', getBrandMediaReplaySrc());
     }
 
+    dom.gifOverlay.hidden = false;
     dom.gifOverlay.classList.remove('is-closing');
     dom.gifOverlay.classList.add('is-open');
     dom.gifOverlay.setAttribute('aria-hidden', 'false');
@@ -893,6 +889,19 @@
       dom.resetDefaultsBtn.focus();
     });
     dom.resetConfirmYes.addEventListener('click', handleResetDefaults);
+
+    window.addEventListener('pageshow', (event) => {
+      if (event.persisted && gifOverlayOpen) {
+        clearGifOverlayTimers();
+        gifOverlayClosing = false;
+        gifOverlayOpen = false;
+        dom.gifOverlay.classList.remove('is-open', 'is-closing');
+        dom.gifOverlay.hidden = true;
+        dom.gifOverlay.setAttribute('aria-hidden', 'true');
+        setBackgroundInert(false);
+        blurAndClearSelection();
+      }
+    });
 
     document.addEventListener('keydown', (event) => {
       if (event.key !== 'Escape') {
