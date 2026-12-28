@@ -66,8 +66,8 @@
   let ingotVariantIndex = 0;
   let gifOverlayAutoCloseId = null;
   let gifOverlayCloseFallbackId = null;
+  let gifOverlayOpen = false;
   let gifOverlayClosing = false;
-  let lastOverlayTrigger = null;
 
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const REDUCED_MOTION_QUERY = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -637,6 +637,38 @@
   }
 
   /**
+   * Clears active focus and any accidental text selection (fixes iPhone Safari blue focus box).
+   */
+  function blurAndClearSelection() {
+    const active = document.activeElement;
+    if (
+      active &&
+      active !== document.body &&
+      typeof active.blur === 'function'
+    ) {
+      active.blur();
+    }
+    const selection = window.getSelection && window.getSelection();
+    if (selection && typeof selection.removeAllRanges === 'function') {
+      selection.removeAllRanges();
+    }
+  }
+
+  /**
+   * Locks or unlocks background views while the full-screen overlay is visible
+   * or fading out so taps cannot fall through to underlying controls.
+   * @param {boolean} isInert
+   */
+  function setBackgroundInert(isInert) {
+    if (dom.calculatorView) {
+      dom.calculatorView.inert = isInert;
+    }
+    if (dom.editView) {
+      dom.editView.inert = isInert;
+    }
+  }
+
+  /**
    * Builds a replay-friendly URL for the brand GIF/image so animated GIFs
    * restart cleanly from frame 1 when opened in full screen on HTTP/HTTPS.
    * @returns {string}
@@ -644,7 +676,7 @@
   function getBrandMediaReplaySrc() {
     const baseSrc =
       (dom.brandIconImg && dom.brandIconImg.getAttribute('src')) ||
-      'brand-icon.jpg';
+      'brand-icon.gif';
     if (
       window.location.protocol === 'http:' ||
       window.location.protocol === 'https:'
@@ -668,35 +700,38 @@
   }
 
   /**
-   * Closes the full-screen GIF overlay with a smooth fade-out transition
-   * and restores focus safely.
+   * Closes the full-screen GIF overlay with a smooth fade-out transition.
+   * Keeps the overlay intercepting input until fade-out finishes, then hides it
+   * completely without moving programmatic focus onto any element on the main page.
    */
   function closeGifOverlay() {
-    if (!dom.gifOverlay || !dom.gifOverlay.open || gifOverlayClosing) {
+    if (!dom.gifOverlay || !gifOverlayOpen || gifOverlayClosing) {
       return;
     }
     clearGifOverlayTimers();
     gifOverlayClosing = true;
+    blurAndClearSelection();
     dom.gifOverlay.classList.add('is-closing');
+
+    const onOverlayTransitionEnd = (event) => {
+      if (event.target === dom.gifOverlay && event.propertyName === 'opacity') {
+        finishClose();
+      }
+    };
 
     const finishClose = () => {
       if (!gifOverlayClosing) {
         return;
       }
+      dom.gifOverlay.removeEventListener('transitionend', onOverlayTransitionEnd);
       clearGifOverlayTimers();
       gifOverlayClosing = false;
-      dom.gifOverlay.classList.remove('is-closing');
-      if (dom.gifOverlay.open) {
-        dom.gifOverlay.close();
-      }
-      if (
-        lastOverlayTrigger &&
-        typeof lastOverlayTrigger.focus === 'function' &&
-        lastOverlayTrigger.isConnected
-      ) {
-        lastOverlayTrigger.focus();
-      }
-      lastOverlayTrigger = null;
+      gifOverlayOpen = false;
+      dom.gifOverlay.classList.remove('is-open', 'is-closing');
+      dom.gifOverlay.setAttribute('aria-hidden', 'true');
+      setBackgroundInert(false);
+      blurAndClearSelection();
+      window.setTimeout(blurAndClearSelection, 0);
     };
 
     const animations =
@@ -704,35 +739,28 @@
         ? dom.gifOverlay.getAnimations()
         : [];
     if (animations.length === 0) {
-      finishClose();
+      // Wait briefly past mobile Safari's synthetic click window before uncovering main view.
+      gifOverlayCloseFallbackId = window.setTimeout(finishClose, 220);
       return;
     }
 
-    dom.gifOverlay.addEventListener('transitionend', finishClose, {
-      once: true,
-    });
+    dom.gifOverlay.addEventListener('transitionend', onOverlayTransitionEnd);
     gifOverlayCloseFallbackId = window.setTimeout(finishClose, 420);
   }
 
   /**
    * Opens the full-screen GIF overlay, restarts playback from frame 1,
    * and automatically transitions back after one play cycle.
-   * @param {'intro' | 'manual'} mode
-   * @param {HTMLElement | null} [triggerEl]
    */
-  function openGifOverlay(mode, triggerEl = null) {
-    if (!dom.gifOverlay || dom.gifOverlay.open) {
+  function openGifOverlay() {
+    if (!dom.gifOverlay || gifOverlayOpen) {
       return;
     }
     clearGifOverlayTimers();
+    blurAndClearSelection();
+    gifOverlayOpen = true;
     gifOverlayClosing = false;
-    dom.gifOverlay.classList.remove('is-closing');
-
-    if (mode === 'manual') {
-      lastOverlayTrigger = triggerEl || dom.brandIconBtn;
-    } else {
-      lastOverlayTrigger = null;
-    }
+    setBackgroundInert(true);
 
     // Force fresh playback from frame 1 for animated GIF assets.
     if (dom.gifOverlayImg) {
@@ -740,17 +768,26 @@
       dom.gifOverlayImg.setAttribute('src', getBrandMediaReplaySrc());
     }
 
-    if (typeof dom.gifOverlay.showModal === 'function') {
-      dom.gifOverlay.showModal();
-    } else {
-      dom.gifOverlay.setAttribute('open', '');
-    }
+    dom.gifOverlay.classList.remove('is-closing');
+    dom.gifOverlay.classList.add('is-open');
+    dom.gifOverlay.setAttribute('aria-hidden', 'false');
 
-    dom.gifOverlay.focus();
     gifOverlayAutoCloseId = window.setTimeout(
       closeGifOverlay,
       GIF_PLAY_DURATION_MS
     );
+  }
+
+  /**
+   * Handles pointer/touch/click dismissal on the splash overlay, preventing default
+   * focus/selection and blocking tap fall-through onto underlying calculator buttons.
+   * @param {Event} event
+   */
+  function handleGifOverlayDismiss(event) {
+    event.preventDefault();
+    event.stopPropagation();
+    blurAndClearSelection();
+    closeGifOverlay();
   }
 
   /** Resets the current order count and price to 0. */
@@ -813,21 +850,21 @@
     dom.closeEditBtn.addEventListener('click', closeEditView);
 
     if (dom.brandIconBtn) {
-      dom.brandIconBtn.addEventListener('click', () => {
-        openGifOverlay('manual', dom.brandIconBtn);
+      dom.brandIconBtn.addEventListener('click', (event) => {
+        event.preventDefault();
+        blurAndClearSelection();
+        openGifOverlay();
       });
     }
 
     if (dom.gifOverlay) {
-      // Clicking anywhere on the full-screen overlay dismisses it smoothly.
-      dom.gifOverlay.addEventListener('click', () => {
-        closeGifOverlay();
+      // Intercept pointerdown, touchend, and click so Safari never leaves a focus box
+      // or lets a dismiss tap fall through to underlying calculator buttons.
+      dom.gifOverlay.addEventListener('pointerdown', handleGifOverlayDismiss);
+      dom.gifOverlay.addEventListener('touchend', handleGifOverlayDismiss, {
+        passive: false,
       });
-      // Intercept native Escape cancel so our smooth fade-out & focus restore run cleanly.
-      dom.gifOverlay.addEventListener('cancel', (event) => {
-        event.preventDefault();
-        closeGifOverlay();
-      });
+      dom.gifOverlay.addEventListener('click', handleGifOverlayDismiss);
     }
 
     dom.selectFoodBtn.addEventListener('click', () =>
@@ -858,7 +895,17 @@
     dom.resetConfirmYes.addEventListener('click', handleResetDefaults);
 
     document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && state.activeView === 'edit') {
+      if (event.key !== 'Escape') {
+        return;
+      }
+      if (gifOverlayOpen) {
+        event.preventDefault();
+        event.stopPropagation();
+        blurAndClearSelection();
+        closeGifOverlay();
+        return;
+      }
+      if (state.activeView === 'edit') {
         if (!dom.resetConfirmBox.hidden) {
           hideResetConfirm();
           dom.resetDefaultsBtn.focus();
@@ -876,7 +923,7 @@
     renderSummary(false);
     renderCalculatorButtons();
     bindEvents();
-    openGifOverlay('intro');
+    openGifOverlay();
   }
 
   init();

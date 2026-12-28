@@ -191,11 +191,13 @@
     </div>
 
     <!-- ==================== FULL-SCREEN GIF OVERLAY ==================== -->
-    <dialog
+    <div
       id="gif-overlay"
       class="gif-overlay"
+      role="dialog"
+      aria-modal="true"
       aria-labelledby="gif-overlay-title"
-      tabindex="-1"
+      aria-hidden="true"
     >
       <div class="gif-overlay-inner">
         <div class="gif-overlay-frame">
@@ -208,8 +210,9 @@
             height="508"
           >
         </div>
+        <p id="gif-overlay-title" class="gif-overlay-title">漢堡妹計算機</p>
       </div>
-    </dialog>
+    </div>
   </div>
 </body>
 </html>
