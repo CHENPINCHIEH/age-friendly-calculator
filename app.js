@@ -2,7 +2,6 @@
 
 (() => {
   const STORAGE_KEY = 'tw_breakfast_pos_buttons_v1';
-  const INTRO_SESSION_KEY = 'tw_breakfast_pos_intro_seen_v1';
   // Duration (ms) to display the full-screen GIF for one playthrough before fading out.
   // Adjust this value if your animated GIF has a different single-loop duration.
   const GIF_PLAY_DURATION_MS = 2400;
@@ -43,7 +42,6 @@
     brandIconImg: document.getElementById('brand-icon-img'),
     gifOverlay: document.getElementById('gif-overlay'),
     gifOverlayImg: document.getElementById('gif-overlay-img'),
-    gifOverlayCloseBtn: document.getElementById('gif-overlay-close-btn'),
     openEditBtn: document.getElementById('open-edit-btn'),
     closeEditBtn: document.getElementById('close-edit-btn'),
     totalCountEl: document.getElementById('total-count'),
@@ -732,10 +730,8 @@
 
     if (mode === 'manual') {
       lastOverlayTrigger = triggerEl || dom.brandIconBtn;
-      dom.gifOverlayCloseBtn.textContent = '關閉';
     } else {
       lastOverlayTrigger = null;
-      dom.gifOverlayCloseBtn.textContent = '進入計算機';
     }
 
     // Force fresh playback from frame 1 for animated GIF assets.
@@ -750,31 +746,11 @@
       dom.gifOverlay.setAttribute('open', '');
     }
 
-    dom.gifOverlayCloseBtn.focus();
+    dom.gifOverlay.focus();
     gifOverlayAutoCloseId = window.setTimeout(
       closeGifOverlay,
       GIF_PLAY_DURATION_MS
     );
-  }
-
-  /**
-   * Shows the full-screen GIF intro transition on the first visit in this tab/session.
-   */
-  function maybeShowFirstVisitIntro() {
-    let alreadySeen = false;
-    try {
-      alreadySeen = window.sessionStorage.getItem(INTRO_SESSION_KEY) === '1';
-      if (!alreadySeen) {
-        window.sessionStorage.setItem(INTRO_SESSION_KEY, '1');
-      }
-    } catch {
-      // If sessionStorage is blocked, play intro once on initial load without throwing.
-      alreadySeen = false;
-    }
-
-    if (!alreadySeen) {
-      openGifOverlay('intro');
-    }
   }
 
   /** Resets the current order count and price to 0. */
@@ -842,13 +818,6 @@
       });
     }
 
-    if (dom.gifOverlayCloseBtn) {
-      dom.gifOverlayCloseBtn.addEventListener('click', (event) => {
-        event.stopPropagation();
-        closeGifOverlay();
-      });
-    }
-
     if (dom.gifOverlay) {
       // Clicking anywhere on the full-screen overlay dismisses it smoothly.
       dom.gifOverlay.addEventListener('click', () => {
@@ -907,7 +876,7 @@
     renderSummary(false);
     renderCalculatorButtons();
     bindEvents();
-    maybeShowFirstVisitIntro();
+    openGifOverlay('intro');
   }
 
   init();

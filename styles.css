@@ -210,6 +210,10 @@ input:focus-visible,
   color: var(--text-primary);
 }
 
+.brand-title{
+  color: var(--text-secondary);
+}
+
 .nav-btn {
   display: inline-flex;
   align-items: center;
@@ -286,6 +290,10 @@ input:focus-visible,
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.02em;
   color: var(--text-primary);
+}
+
+.summary-value-price{
+  color: var(--delete-text);
 }
 
 /* POS Categories Board — Open, Airy, No Outer Wrapper Boxes */
@@ -1181,28 +1189,7 @@ input:focus-visible,
   font-size: clamp(1.5rem, 6vw, 2.15rem);
   font-weight: 800;
   letter-spacing: 0.08em;
-  color: var(--text-primary);
-}
-
-.gif-overlay-close-btn {
-  min-width: 132px;
-  min-height: 48px;
-  padding: 10px 24px;
-  border-radius: 999px;
-  border: 1.5px solid var(--border-control);
-  background-color: var(--bg-card);
-  color: var(--text-primary);
-  font-size: 1.05rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-}
-
-.gif-overlay-close-btn:hover {
-  background-color: var(--bg-card-hover);
-}
-
-.gif-overlay-close-btn:active {
-  transform: scale(0.97);
+  color: var(--text-secondary);
 }
 
 /* ==========================================================================
@@ -1217,8 +1204,7 @@ input:focus-visible,
   .done-btn,
   .picker-btn,
   .delete-btn,
-  .add-submit-btn,
-  .gif-overlay-close-btn {
+  .add-submit-btn {
     transition: transform 95ms ease-out, background-color 110ms ease-out;
   }
 
