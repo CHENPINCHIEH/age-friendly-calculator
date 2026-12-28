@@ -1,105 +1,71 @@
 /* ==========================================================================
-   Taiwanese Breakfast Shop Calculator (早餐計算機)
-   "Modern Festive" Lunar New Year edition — Refined, minimalist, auspicious
+   Taiwanese Breakfast Shop Calculator (早餐店計算機)
+   Minimalist warm rice-paper, roasted terracotta, and deep forest-jade POS UI
    Tuned for latest Android (Pixel 9, Galaxy S24/S25, Z Fold, Galaxy Tab S9/S10)
    and iOS/iPadOS devices (iPhone 13 mini - 16 Pro Max, iPad mini/Air/Pro)
    ========================================================================== */
 
 :root {
-  /* Rice paper cream & crisp gallery white surfaces */
-  --bg-page: #faf6f0;
-  --bg-card: #ffffff;
+  /* Warm rice-paper & ivory card surfaces */
+  --bg-page: #f6f1e9;
+  --bg-card: #faf7f2;
+  --bg-card-hover: #efe8dd;
 
-  /* Typography colors (WCAG AA/AAA verified) */
-  --text-primary: #2c2c2c;
-  --text-secondary: #5c544a;
-  --text-on-vivid: #fffdf9;
+  /* Ink & Typography (WCAG AAA verified) */
+  --text-primary: #221f1c;
+  --text-secondary: #5e564c;
+  --text-on-vivid: #fcf9f4;
 
-  /* Champagne gold & warm neutral borders */
-  --border-gold-soft: #e6d5b8;
-  --border-gold-accent: #d4af37;
-  --border-gold-ui: #9e7b2c;
-  --border-control: #7a6e5d;
+  /* Quiet warm-stone borders */
+  --border-subtle: #dcd3c6;
+  --border-clear: #c5bbb0;
+  --border-control: #8f8476;
 
-  /* Summary Count panel — Warm rice-ivory */
-  --count-bg: #faf6ee;
-  --count-border: #e6d5b8;
-  --count-label: #574f45;
-  --count-value: #2c2c2c;
+  /* Food category — Matte roasted terracotta / cinnamon brick */
+  --food-bg: #934726;
+  --food-bg-hover: #813d1f;
+  --food-bg-active: #72351a;
+  --food-tint: #f8efe9;
+  --food-dot: #c7856d;
+  --food-label: #7a381b;
 
-  /* Summary Price panel — Champagne gold highlight + auspicious vermilion */
-  --price-bg: #fcf5e3;
-  --price-border: #dfc484;
-  --price-label: #75530f;
-  --price-value: #a6331f;
+  /* Drink category — Matte deep muted forest-jade */
+  --drink-bg: #365247;
+  --drink-bg-hover: #2b4239;
+  --drink-bg-active: #23372f;
+  --drink-tint: #edf3f0;
+  --drink-label: #294138;
 
-  /* Edit nav pill — Clean white with refined champagne gold rim */
-  --edit-bg: #ffffff;
-  --edit-bg-hover: #fcf5e3;
-  --edit-text: #2c2c2c;
-  --edit-border: #9e7b2c;
+  /* Clear button — Understated warm stone outline */
+  --clear-bg: #f6f2eb;
+  --clear-bg-hover: #ede6da;
+  --clear-bg-active: #e2d8c8;
+  --clear-text: #221f1c;
 
-  /* Food category — Refined vermilion / brick red */
-  --food-surface: #ffffff;
-  --food-surface-border: #e6d5b8;
-  --food-tint: #fdf5f2;
-  --food-bg-top: #c24329;
-  --food-bg-bot: #b03820;
-  --food-bg-hover: #a0321c;
-  --food-bg-active: #8f2c18;
-  --food-lip: #7b2414;
-  --food-label: #a6331f;
+  /* Edit View destructive & action accents */
+  --delete-bg: #faf3ee;
+  --delete-bg-hover: #f3e2da;
+  --delete-text: #8b2f23;
+  --delete-border: #b8685c;
+  --delete-solid: #8b2f23;
 
-  /* Drink category — Auspicious soft jade-teal */
-  --drink-surface: #ffffff;
-  --drink-surface-border: #d5e0d9;
-  --drink-tint: #f1f7f4;
-  --drink-bg-top: #2d6a4f;
-  --drink-bg-bot: #245740;
-  --drink-bg-hover: #1e4b37;
-  --drink-bg-active: #183f2e;
-  --drink-lip: #143527;
-  --drink-label: #23533e;
-
-  /* Clear button — Understated warm linen with muted crimson outline */
-  --clear-bg: #f7f2eb;
-  --clear-bg-hover: #f3e4e0;
-  --clear-text: #7f2b21;
-  --clear-border: #a84438;
-  --clear-lip: #8c3329;
-  --clear-solid: #9a3428;
-
-  /* Delete button in Edit View — Soft muted vermilion tint */
-  --delete-bg: #fdf3f1;
-  --delete-bg-hover: #f8e0db;
-  --delete-text: #8f2d22;
-
-  /* Primary Add action — Refined antique gold-bronze */
-  --add-bg: #8c6214;
-  --add-bg-hover: #75510f;
-  --add-lip: #5e400b;
-
-  /* Done action — Auspicious jade */
-  --done-bg: #2d6a4f;
-  --done-bg-hover: #23533e;
-  --done-lip: #193e2e;
+  --add-bg: #934726;
+  --add-bg-hover: #7f3c1e;
+  --done-bg: #365247;
+  --done-bg-hover: #294138;
 
   /* Focus ring */
   --focus-ring: #1d4ed8;
 
-  /* Subtle warm shadows */
-  --shadow-card: 0 3px 14px rgba(92, 68, 36, 0.06);
-  --shadow-summary: 0 6px 22px rgba(92, 68, 36, 0.09);
-
   /* Radii & Spacing */
   --radius-sm: 14px;
   --radius-md: 18px;
-  --radius-lg: 22px;
+  --radius-lg: 20px;
   --gap-sm: 10px;
-  --gap-md: 12px;
-  --gap-lg: 18px;
+  --gap-md: 14px;
+  --gap-lg: 20px;
 
-  /* Typography — Crisp Traditional Chinese system stack for Android & iOS */
+  /* Typography — Clean Traditional Chinese system stack */
   --font-sans: "PingFang TC", "Noto Sans CJK TC", "Noto Sans TC", -apple-system,
     BlinkMacSystemFont, Roboto, "Microsoft JhengHei", "Heiti TC", sans-serif;
 }
@@ -122,16 +88,6 @@ body {
   min-height: 100svh;
   min-height: 100dvh;
   background-color: var(--bg-page);
-  background-image: radial-gradient(
-      circle at 12% 0%,
-      rgba(230, 213, 184, 0.34),
-      transparent 44%
-    ),
-    radial-gradient(
-      circle at 90% 100%,
-      rgba(212, 175, 55, 0.1),
-      transparent 44%
-    );
   color: var(--text-primary);
   font-family: var(--font-sans);
   line-height: 1.4;
@@ -181,15 +137,15 @@ input:focus-visible,
 
 .app-shell {
   width: 100%;
-  max-width: 1360px;
+  max-width: 1320px;
   min-height: 100vh;
   min-height: 100svh;
   min-height: 100dvh;
   margin-inline: auto;
-  padding-top: max(10px, env(safe-area-inset-top));
-  padding-right: max(12px, env(safe-area-inset-right));
-  padding-bottom: max(12px, env(safe-area-inset-bottom));
-  padding-left: max(12px, env(safe-area-inset-left));
+  padding-top: max(14px, env(safe-area-inset-top));
+  padding-right: max(18px, env(safe-area-inset-right));
+  padding-bottom: max(18px, env(safe-area-inset-bottom));
+  padding-left: max(18px, env(safe-area-inset-left));
   display: flex;
   flex-direction: column;
 }
@@ -198,7 +154,7 @@ input:focus-visible,
   flex: 1 1 auto;
   display: flex;
   flex-direction: column;
-  gap: var(--gap-md);
+  gap: 16px;
 }
 
 /* ==========================================================================
@@ -209,26 +165,31 @@ input:focus-visible,
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 12px;
   min-height: 46px;
 }
 
 .brand {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 10px;
   color: var(--text-primary);
 }
 
-.brand-icon {
-  color: var(--food-bg-top);
+.brand-icon-img {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  object-fit: cover;
+  border: 1.5px solid var(--border-subtle);
   flex-shrink: 0;
+  display: block;
 }
 
 .brand-title,
 .edit-page-title {
   margin: 0;
-  font-size: clamp(1.2rem, 4.4vw, 1.65rem);
+  font-size: clamp(1.38rem, 5.2vw, 1.85rem);
   font-weight: 800;
   letter-spacing: 0.04em;
   color: var(--text-primary);
@@ -239,29 +200,27 @@ input:focus-visible,
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-width: 84px;
+  min-width: 82px;
   min-height: 44px;
   padding: 8px 14px;
-  border-radius: 999px;
-  border: 1.8px solid var(--edit-border);
-  background-color: var(--edit-bg);
-  color: var(--edit-text);
-  font-size: 1rem;
+  border-radius: 12px;
+  border: 1.5px solid var(--border-control);
+  background-color: var(--bg-card);
+  color: var(--text-primary);
+  font-size: 0.98rem;
   font-weight: 700;
-  box-shadow: 0 2px 6px rgba(158, 123, 44, 0.14);
 }
 
 .nav-btn-icon {
-  color: var(--border-gold-ui);
+  color: var(--text-secondary);
 }
 
 .nav-btn:hover {
-  background-color: var(--edit-bg-hover);
+  background-color: var(--bg-card-hover);
 }
 
 .nav-btn:active {
-  transform: translateY(1px);
-  box-shadow: none;
+  transform: scale(0.97);
 }
 
 /* ==========================================================================
@@ -272,105 +231,69 @@ input:focus-visible,
   flex: 1 1 auto;
   display: flex;
   flex-direction: column;
-  gap: var(--gap-md);
+  gap: 16px;
 }
 
-/* Refined White Summary Display with Champagne Gold Accents */
+/* Single Minimalist Summary Card (Inline Label + Prominent Number) */
 .summary-display {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.32fr);
-  gap: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
   background-color: var(--bg-card);
+  border: 1.5px solid var(--border-subtle);
   border-radius: var(--radius-lg);
-  border: 1.5px solid var(--border-gold-soft);
-  padding: 10px;
-  box-shadow: var(--shadow-summary), inset 0 1px 0 rgba(212, 175, 55, 0.25);
+  padding: 20px 22px;
+  min-height: 98px;
 }
 
 .summary-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+  display: inline-flex;
+  align-items: baseline;
   justify-content: center;
-  gap: 2px;
+  gap: 6px;
   min-width: 0;
-  min-height: 76px;
-  padding: 8px 10px;
-  border-radius: var(--radius-sm);
-}
-
-.summary-count {
-  background-color: var(--count-bg);
-  border: 1.5px solid var(--count-border);
-}
-
-.summary-price {
-  background-color: var(--price-bg);
-  border: 1.5px solid var(--price-border);
+  white-space: nowrap;
 }
 
 .summary-label {
-  font-size: clamp(0.9rem, 3.2vw, 1.2rem);
-  font-weight: 800;
-  letter-spacing: 0.1em;
-}
-
-.summary-count .summary-label {
-  color: var(--count-label);
-}
-
-.summary-price .summary-label {
-  color: var(--price-label);
+  font-size: clamp(1.05rem, 3.8vw, 1.4rem);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--text-primary);
 }
 
 .summary-value {
-  display: block;
-  font-size: clamp(2rem, 8.8vw, 3.1rem);
-  font-weight: 900;
-  line-height: 1.08;
+  display: inline-block;
+  font-size: clamp(2.15rem, 8.8vw, 3.25rem);
+  font-weight: 800;
+  line-height: 1.05;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.02em;
-  max-width: 100%;
-  overflow-wrap: anywhere;
-  text-align: center;
+  color: var(--text-primary);
 }
 
-.summary-value-count {
-  color: var(--count-value);
-}
-
-.summary-value-price {
-  color: var(--price-value);
-}
-
-/* POS Categories Board */
+/* POS Categories Board — Open, Airy, No Outer Wrapper Boxes */
 .pos-board {
   flex: 1 1 auto;
   display: flex;
   flex-direction: column;
-  gap: var(--gap-md);
+  gap: 16px;
 }
 
 .category-section {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 10px 12px 12px;
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
+  gap: 10px;
   overflow: visible;
 }
 
 .category-food {
   flex: 2 1 auto;
-  background-color: var(--food-surface);
-  border: 1.5px solid var(--food-surface-border);
 }
 
 .category-drink {
   flex: 1 1 auto;
-  background-color: var(--drink-surface);
-  border: 1.5px solid var(--drink-surface-border);
 }
 
 .category-header {
@@ -380,23 +303,25 @@ input:focus-visible,
   padding-inline: 2px;
 }
 
-.category-food .category-header {
-  color: var(--food-label);
-}
-
-.category-drink .category-header {
-  color: var(--drink-label);
-}
-
 .category-icon {
   flex-shrink: 0;
 }
 
+.category-food .category-icon {
+  color: var(--food-bg);
+}
+
+.category-drink .category-icon {
+  color: var(--drink-bg);
+}
+
 .category-title {
   margin: 0;
-  font-size: clamp(1.05rem, 3.6vw, 1.35rem);
-  font-weight: 800;
-  letter-spacing: 0.08em;
+  font-size: clamp(1.15rem, 4.2vw, 1.45rem);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--text-primary);
+  line-height: 1.25;
 }
 
 /* Price Buttons Grid */
@@ -404,7 +329,7 @@ input:focus-visible,
   flex: 1 1 auto;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  gap: 14px;
   align-content: stretch;
   overflow: visible;
 }
@@ -415,74 +340,50 @@ input:focus-visible,
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 2px;
+  gap: 1px;
   width: 100%;
-  min-height: 76px;
-  padding: 10px 8px;
+  min-height: 78px;
+  padding: 12px 10px;
   border-radius: var(--radius-md);
-  border: 1.5px solid rgba(255, 245, 224, 0.28);
+  border: 2px solid transparent;
   color: var(--text-on-vivid);
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1;
   font-variant-numeric: tabular-nums;
   text-align: center;
 }
 
 .price-btn-food {
-  background-color: var(--food-bg-bot);
-  background-image: linear-gradient(
-    180deg,
-    var(--food-bg-top) 0%,
-    var(--food-bg-bot) 100%
-  );
-  box-shadow: 0 5px 0 var(--food-lip), 0 8px 16px rgba(176, 56, 32, 0.22);
+  background-color: var(--food-bg);
 }
 
 .price-btn-food:hover {
-  background-image: none;
   background-color: var(--food-bg-hover);
 }
 
 .price-btn-food:active,
 .price-btn-food.is-tapped {
-  background-image: none;
   background-color: var(--food-bg-active);
-  box-shadow: 0 1px 0 var(--food-lip), 0 2px 6px rgba(143, 44, 24, 0.18);
 }
 
 .price-btn-drink {
-  background-color: var(--drink-bg-bot);
-  background-image: linear-gradient(
-    180deg,
-    var(--drink-bg-top) 0%,
-    var(--drink-bg-bot) 100%
-  );
-  box-shadow: 0 5px 0 var(--drink-lip), 0 8px 16px rgba(36, 87, 64, 0.22);
+  background-color: var(--drink-bg);
 }
 
 .price-btn-drink:hover {
-  background-image: none;
   background-color: var(--drink-bg-hover);
 }
 
 .price-btn-drink:active,
 .price-btn-drink.is-tapped {
-  background-image: none;
   background-color: var(--drink-bg-active);
-  box-shadow: 0 1px 0 var(--drink-lip), 0 2px 6px rgba(24, 63, 46, 0.18);
 }
 
-.price-currency {
-  font-size: clamp(1.25rem, 4.8vw, 1.85rem);
-  font-weight: 700;
-  opacity: 0.92;
-  margin-top: 2px;
-}
-
+.price-currency,
 .price-amount {
-  font-size: clamp(2rem, 8.6vw, 3.1rem);
-  font-weight: 900;
-  letter-spacing: -0.02em;
+  font-size: clamp(1.95rem, 8vw, 2.85rem);
+  font-weight: 700;
+  letter-spacing: -0.01em;
 }
 
 .empty-category-note {
@@ -490,20 +391,20 @@ input:focus-visible,
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 74px;
-  padding: 14px;
+  min-height: 76px;
+  padding: 16px;
   border-radius: var(--radius-md);
-  border: 2px dashed var(--border-gold-soft);
-  background-color: var(--bg-page);
+  border: 1.5px dashed var(--border-control);
+  background-color: var(--bg-card);
   color: var(--text-secondary);
   font-size: 1rem;
-  font-weight: 700;
+  font-weight: 600;
   text-align: center;
   margin: 0;
 }
 
 /* ==========================================================================
-   Single Golden Ingot (小元寶) + Smooth Sparkle Burst Micro-Animation
+   Glowing Golden Ingot (小元寶) + Radiant Burst Rays & Stars Micro-Animation
    ========================================================================== */
 
 .ingot-burst {
@@ -518,14 +419,15 @@ input:focus-visible,
 .ingot-main {
   position: absolute;
   left: 50%;
-  top: 44%;
-  width: 44px;
-  height: 31px;
-  margin-left: -22px;
-  margin-top: -15.5px;
+  top: 24%;
+  width: 52px;
+  height: 36px;
+  margin-left: -26px;
+  margin-top: -18px;
   pointer-events: none;
   opacity: 0;
-  filter: drop-shadow(0 3px 5px rgba(92, 56, 8, 0.3));
+  filter: drop-shadow(0 0 10px rgba(242, 193, 78, 0.58))
+    drop-shadow(0 2px 4px rgba(138, 90, 0, 0.25));
   will-change: transform, opacity;
 }
 
@@ -536,32 +438,37 @@ input:focus-visible,
   height: 100%;
 }
 
-.sparkle-star,
-.sparkle-dot {
+.sparkle-ray,
+.sparkle-star {
   position: absolute;
   left: 50%;
-  top: 44%;
+  top: 20%;
   pointer-events: none;
   opacity: 0;
   will-change: transform, opacity;
 }
 
-.sparkle-star {
-  width: 14px;
+.sparkle-ray {
+  width: 2.5px;
   height: 14px;
-  margin-left: -7px;
+  margin-left: -1.25px;
   margin-top: -7px;
-  filter: drop-shadow(0 1px 2px rgba(138, 90, 0, 0.35));
+  border-radius: 999px;
+  background-color: #e4c474;
 }
 
-.sparkle-dot {
-  width: 6px;
-  height: 6px;
-  margin-left: -3px;
-  margin-top: -3px;
-  border-radius: 50%;
-  background-color: #ffe588;
-  box-shadow: 0 0 0 1px rgba(138, 90, 0, 0.35);
+.sparkle-star {
+  width: 15px;
+  height: 15px;
+  margin-left: -7.5px;
+  margin-top: -7.5px;
+}
+
+.sparkle-star-sm {
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  margin-top: -5px;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -577,193 +484,205 @@ input:focus-visible,
     animation: ingot-float-right 680ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
   }
 
+  .sparkle-r1 {
+    animation: ray-burst-left 620ms cubic-bezier(0.2, 0.9, 0.3, 1) 15ms forwards;
+  }
+
+  .sparkle-r2 {
+    animation: ray-burst-center 640ms cubic-bezier(0.2, 0.9, 0.3, 1) forwards;
+  }
+
+  .sparkle-r3 {
+    animation: ray-burst-right 620ms cubic-bezier(0.2, 0.9, 0.3, 1) 20ms forwards;
+  }
+
   .sparkle-s1 {
-    animation: sparkle-burst-1 640ms cubic-bezier(0.2, 0.9, 0.3, 1) 20ms forwards;
+    animation: star-burst-left 640ms cubic-bezier(0.2, 0.9, 0.3, 1) 30ms forwards;
   }
 
   .sparkle-s2 {
-    animation: sparkle-burst-2 680ms cubic-bezier(0.2, 0.9, 0.3, 1) 10ms forwards;
+    animation: star-burst-top-right 680ms cubic-bezier(0.2, 0.9, 0.3, 1) 10ms forwards;
   }
 
   .sparkle-s3 {
-    animation: sparkle-burst-3 660ms cubic-bezier(0.2, 0.9, 0.3, 1) 35ms forwards;
-  }
-
-  .sparkle-d1 {
-    animation: sparkle-dot-1 600ms cubic-bezier(0.2, 0.9, 0.3, 1) 25ms forwards;
-  }
-
-  .sparkle-d2 {
-    animation: sparkle-dot-2 620ms cubic-bezier(0.2, 0.9, 0.3, 1) 45ms forwards;
-  }
-
-  .sparkle-d3 {
-    animation: sparkle-dot-3 610ms cubic-bezier(0.2, 0.9, 0.3, 1) 15ms forwards;
+    animation: star-burst-far-right 620ms cubic-bezier(0.2, 0.9, 0.3, 1) 45ms forwards;
   }
 
   @keyframes ingot-float-left {
     0% {
       opacity: 0;
-      transform: translate3d(0, 6px, 0) scale(0.52) rotate(-5deg);
+      transform: translate3d(0, 12px, 0) scale(0.55) rotate(-4deg);
     }
     24% {
       opacity: 1;
-      transform: translate3d(-5px, -24px, 0) scale(1.1) rotate(-10deg);
+      transform: translate3d(-4px, -16px, 0) scale(1.08) rotate(-8deg);
     }
-    70% {
+    72% {
       opacity: 0.96;
-      transform: translate3d(-10px, -50px, 0) scale(1) rotate(-7deg);
+      transform: translate3d(-7px, -36px, 0) scale(1) rotate(-5deg);
     }
     100% {
       opacity: 0;
-      transform: translate3d(-13px, -64px, 0) scale(0.86) rotate(-12deg);
+      transform: translate3d(-10px, -48px, 0) scale(0.88) rotate(-10deg);
     }
   }
 
   @keyframes ingot-float-center {
     0% {
       opacity: 0;
-      transform: translate3d(0, 6px, 0) scale(0.52) rotate(0deg);
+      transform: translate3d(0, 12px, 0) scale(0.55) rotate(0deg);
     }
     24% {
       opacity: 1;
-      transform: translate3d(0, -26px, 0) scale(1.12) rotate(5deg);
+      transform: translate3d(0, -18px, 0) scale(1.1) rotate(4deg);
     }
-    70% {
+    72% {
       opacity: 0.96;
-      transform: translate3d(2px, -52px, 0) scale(1) rotate(-3deg);
+      transform: translate3d(1px, -38px, 0) scale(1) rotate(-2deg);
     }
     100% {
       opacity: 0;
-      transform: translate3d(3px, -66px, 0) scale(0.86) rotate(4deg);
+      transform: translate3d(2px, -50px, 0) scale(0.88) rotate(3deg);
     }
   }
 
   @keyframes ingot-float-right {
     0% {
       opacity: 0;
-      transform: translate3d(0, 6px, 0) scale(0.52) rotate(5deg);
+      transform: translate3d(0, 12px, 0) scale(0.55) rotate(4deg);
     }
     24% {
       opacity: 1;
-      transform: translate3d(5px, -24px, 0) scale(1.1) rotate(10deg);
+      transform: translate3d(4px, -16px, 0) scale(1.08) rotate(8deg);
+    }
+    72% {
+      opacity: 0.96;
+      transform: translate3d(7px, -36px, 0) scale(1) rotate(5deg);
+    }
+    100% {
+      opacity: 0;
+      transform: translate3d(10px, -48px, 0) scale(0.88) rotate(10deg);
+    }
+  }
+
+  /* 3 delicate golden burst rays radiating upward (\ | /) */
+  @keyframes ray-burst-left {
+    0% {
+      opacity: 0;
+      transform: translate3d(-6px, -6px, 0) rotate(-32deg) scaleY(0.35);
+    }
+    28% {
+      opacity: 0.92;
+      transform: translate3d(-18px, -34px, 0) rotate(-34deg) scaleY(1);
     }
     70% {
-      opacity: 0.96;
-      transform: translate3d(10px, -50px, 0) scale(1) rotate(7deg);
+      opacity: 0.72;
+      transform: translate3d(-24px, -50px, 0) rotate(-35deg) scaleY(0.95);
     }
     100% {
       opacity: 0;
-      transform: translate3d(13px, -64px, 0) scale(0.86) rotate(12deg);
+      transform: translate3d(-28px, -60px, 0) rotate(-36deg) scaleY(0.45);
     }
   }
 
-  /* 4-point twinkling stars radiating gently around the floating ingot */
-  @keyframes sparkle-burst-1 {
+  @keyframes ray-burst-center {
     0% {
       opacity: 0;
-      transform: translate3d(-4px, -4px, 0) scale(0.25) rotate(0deg);
+      transform: translate3d(0, -8px, 0) rotate(-8deg) scaleY(0.35);
+    }
+    28% {
+      opacity: 0.95;
+      transform: translate3d(-5px, -42px, 0) rotate(-10deg) scaleY(1.1);
+    }
+    70% {
+      opacity: 0.75;
+      transform: translate3d(-7px, -58px, 0) rotate(-10deg) scaleY(1);
+    }
+    100% {
+      opacity: 0;
+      transform: translate3d(-9px, -68px, 0) rotate(-10deg) scaleY(0.45);
+    }
+  }
+
+  @keyframes ray-burst-right {
+    0% {
+      opacity: 0;
+      transform: translate3d(6px, -6px, 0) rotate(28deg) scaleY(0.35);
+    }
+    28% {
+      opacity: 0.92;
+      transform: translate3d(14px, -36px, 0) rotate(30deg) scaleY(1);
+    }
+    70% {
+      opacity: 0.72;
+      transform: translate3d(18px, -50px, 0) rotate(32deg) scaleY(0.9);
+    }
+    100% {
+      opacity: 0;
+      transform: translate3d(22px, -60px, 0) rotate(33deg) scaleY(0.45);
+    }
+  }
+
+  /* 3 crisp 4-point golden stars */
+  @keyframes star-burst-left {
+    0% {
+      opacity: 0;
+      transform: translate3d(-10px, -4px, 0) scale(0.25) rotate(0deg);
     }
     30% {
       opacity: 1;
-      transform: translate3d(-30px, -36px, 0) scale(1.1) rotate(24deg);
+      transform: translate3d(-32px, -24px, 0) scale(1.05) rotate(18deg);
     }
-    65% {
-      opacity: 0.85;
-      transform: translate3d(-40px, -56px, 0) scale(0.82) rotate(45deg);
+    70% {
+      opacity: 0.88;
+      transform: translate3d(-38px, -38px, 0) scale(0.9) rotate(36deg);
     }
     100% {
       opacity: 0;
-      transform: translate3d(-46px, -68px, 0) scale(0.35) rotate(60deg);
+      transform: translate3d(-42px, -48px, 0) scale(0.35) rotate(50deg);
     }
   }
 
-  @keyframes sparkle-burst-2 {
+  @keyframes star-burst-top-right {
     0% {
       opacity: 0;
-      transform: translate3d(4px, -4px, 0) scale(0.25) rotate(0deg);
+      transform: translate3d(8px, -10px, 0) scale(0.25) rotate(0deg);
     }
     30% {
       opacity: 1;
-      transform: translate3d(28px, -42px, 0) scale(1.05) rotate(-22deg);
+      transform: translate3d(24px, -44px, 0) scale(1.12) rotate(-18deg);
     }
-    65% {
-      opacity: 0.85;
-      transform: translate3d(38px, -64px, 0) scale(0.78) rotate(-42deg);
+    70% {
+      opacity: 0.9;
+      transform: translate3d(30px, -60px, 0) scale(0.92) rotate(-34deg);
     }
     100% {
       opacity: 0;
-      transform: translate3d(44px, -76px, 0) scale(0.35) rotate(-58deg);
+      transform: translate3d(34px, -70px, 0) scale(0.35) rotate(-48deg);
     }
   }
 
-  @keyframes sparkle-burst-3 {
+  @keyframes star-burst-far-right {
     0% {
       opacity: 0;
-      transform: translate3d(0, -6px, 0) scale(0.2) rotate(0deg);
+      transform: translate3d(12px, -4px, 0) scale(0.25) rotate(0deg);
     }
     32% {
       opacity: 0.95;
-      transform: translate3d(-4px, -54px, 0) scale(0.95) rotate(18deg);
+      transform: translate3d(36px, -28px, 0) scale(1) rotate(22deg);
     }
-    68% {
-      opacity: 0.8;
-      transform: translate3d(-7px, -74px, 0) scale(0.72) rotate(36deg);
-    }
-    100% {
-      opacity: 0;
-      transform: translate3d(-9px, -84px, 0) scale(0.3) rotate(50deg);
-    }
-  }
-
-  /* Subtle golden glint dots complementing the 4-point stars */
-  @keyframes sparkle-dot-1 {
-    0% {
-      opacity: 0;
-      transform: translate3d(-6px, 0, 0) scale(0.3);
-    }
-    30% {
-      opacity: 0.95;
-      transform: translate3d(-34px, -16px, 0) scale(1.05);
+    70% {
+      opacity: 0.82;
+      transform: translate3d(42px, -42px, 0) scale(0.84) rotate(40deg);
     }
     100% {
       opacity: 0;
-      transform: translate3d(-46px, -32px, 0) scale(0.3);
-    }
-  }
-
-  @keyframes sparkle-dot-2 {
-    0% {
-      opacity: 0;
-      transform: translate3d(6px, 0, 0) scale(0.3);
-    }
-    30% {
-      opacity: 0.95;
-      transform: translate3d(34px, -18px, 0) scale(1);
-    }
-    100% {
-      opacity: 0;
-      transform: translate3d(46px, -34px, 0) scale(0.3);
-    }
-  }
-
-  @keyframes sparkle-dot-3 {
-    0% {
-      opacity: 0;
-      transform: translate3d(2px, -6px, 0) scale(0.3);
-    }
-    30% {
-      opacity: 0.9;
-      transform: translate3d(16px, -48px, 0) scale(0.95);
-    }
-    100% {
-      opacity: 0;
-      transform: translate3d(22px, -72px, 0) scale(0.25);
+      transform: translate3d(46px, -50px, 0) scale(0.3) rotate(54deg);
     }
   }
 }
 
-/* Clear Action Button (Footer) — Understated Warm Linen + Muted Crimson Outline */
+/* Clear Action Button (Footer) — Calm Understated Warm Stone Outline */
 .calc-footer {
   padding-top: 2px;
 }
@@ -772,18 +691,16 @@ input:focus-visible,
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
   width: 100%;
   min-height: 64px;
-  padding: 10px 20px;
+  padding: 12px 20px;
   border-radius: var(--radius-md);
-  border: 2px solid var(--clear-border);
+  border: 1.8px solid var(--border-clear);
   background-color: var(--clear-bg);
   color: var(--clear-text);
-  font-size: clamp(1.4rem, 5vw, 1.9rem);
-  font-weight: 800;
+  font-size: clamp(1.35rem, 5vw, 1.75rem);
+  font-weight: 700;
   letter-spacing: 0.14em;
-  box-shadow: 0 3px 0 var(--clear-lip), 0 4px 12px rgba(140, 51, 41, 0.1);
 }
 
 .clear-btn:hover {
@@ -792,14 +709,7 @@ input:focus-visible,
 
 .clear-btn:active,
 .clear-btn.is-tapped {
-  background-color: var(--clear-solid);
-  color: var(--text-on-vivid);
-  border-color: var(--clear-solid);
-  box-shadow: 0 1px 0 var(--clear-lip);
-}
-
-.clear-btn-icon {
-  flex-shrink: 0;
+  background-color: var(--clear-bg-active);
 }
 
 /* ==========================================================================
@@ -807,8 +717,8 @@ input:focus-visible,
    ========================================================================== */
 
 .top-bar-edit {
-  padding-bottom: 6px;
-  border-bottom: 1.5px solid var(--border-gold-soft);
+  padding-bottom: 8px;
+  border-bottom: 1.5px solid var(--border-subtle);
 }
 
 .done-btn {
@@ -816,17 +726,16 @@ input:focus-visible,
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-width: 104px;
-  min-height: 48px;
-  padding: 10px 20px;
-  border-radius: 999px;
+  min-width: 100px;
+  min-height: 46px;
+  padding: 10px 18px;
+  border-radius: 12px;
   border: 2px solid transparent;
   background-color: var(--done-bg);
   color: var(--text-on-vivid);
-  font-size: 1.15rem;
-  font-weight: 800;
+  font-size: 1.1rem;
+  font-weight: 700;
   letter-spacing: 0.06em;
-  box-shadow: 0 3px 0 var(--done-lip);
 }
 
 .done-btn:hover {
@@ -834,8 +743,7 @@ input:focus-visible,
 }
 
 .done-btn:active {
-  transform: translateY(2px);
-  box-shadow: 0 1px 0 var(--done-lip);
+  transform: scale(0.97);
 }
 
 .edit-main {
@@ -848,16 +756,15 @@ input:focus-visible,
 
 .edit-card {
   background-color: var(--bg-card);
-  border: 1.5px solid var(--border-gold-soft);
+  border: 1.5px solid var(--border-subtle);
   border-radius: var(--radius-lg);
   padding: 18px;
-  box-shadow: var(--shadow-card);
 }
 
 .edit-card-title {
   margin: 0 0 14px;
-  font-size: 1.2rem;
-  font-weight: 800;
+  font-size: 1.15rem;
+  font-weight: 700;
   color: var(--text-primary);
 }
 
@@ -873,18 +780,18 @@ input:focus-visible,
 }
 
 .badge-dot {
-  width: 14px;
-  height: 14px;
+  width: 12px;
+  height: 12px;
   border-radius: 50%;
   flex-shrink: 0;
 }
 
 .badge-dot-food {
-  background-color: var(--food-bg-top);
+  background-color: var(--food-bg);
 }
 
 .badge-dot-drink {
-  background-color: var(--drink-bg-top);
+  background-color: var(--drink-bg);
 }
 
 /* Add Button Form */
@@ -905,23 +812,23 @@ input:focus-visible,
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 58px;
+  min-height: 56px;
   padding: 10px 14px;
   border-radius: var(--radius-sm);
-  border: 2px solid var(--border-control);
-  font-size: 1.25rem;
-  font-weight: 800;
+  border: 1.8px solid var(--border-control);
+  font-size: 1.2rem;
+  font-weight: 700;
 }
 
 .picker-food {
   background-color: var(--food-tint);
-  border-color: var(--food-bg-top);
+  border-color: var(--food-bg);
   color: var(--food-label);
 }
 
 .picker-drink {
   background-color: var(--drink-tint);
-  border-color: var(--drink-bg-top);
+  border-color: var(--drink-bg);
   color: var(--drink-label);
 }
 
@@ -935,17 +842,15 @@ input:focus-visible,
 }
 
 .picker-food.is-selected {
-  background-color: var(--food-bg-bot);
-  border-color: var(--food-lip);
+  background-color: var(--food-bg);
+  border-color: var(--food-bg);
   color: var(--text-on-vivid);
-  box-shadow: 0 3px 0 var(--food-lip);
 }
 
 .picker-drink.is-selected {
-  background-color: var(--drink-bg-bot);
-  border-color: var(--drink-lip);
+  background-color: var(--drink-bg);
+  border-color: var(--drink-bg);
   color: var(--text-on-vivid);
-  box-shadow: 0 3px 0 var(--drink-lip);
 }
 
 .price-input-row {
@@ -958,11 +863,11 @@ input:focus-visible,
 .input-wrapper {
   display: flex;
   align-items: center;
-  background-color: var(--bg-card);
-  border: 2px solid var(--border-control);
+  background-color: #ffffff;
+  border: 1.8px solid var(--border-control);
   border-radius: var(--radius-sm);
   padding-inline: 14px;
-  min-height: 60px;
+  min-height: 58px;
 }
 
 .input-wrapper:focus-within {
@@ -970,8 +875,8 @@ input:focus-visible,
 }
 
 .input-prefix {
-  font-size: 1.6rem;
-  font-weight: 800;
+  font-size: 1.5rem;
+  font-weight: 700;
   color: var(--text-secondary);
   margin-right: 6px;
 }
@@ -982,16 +887,16 @@ input:focus-visible,
   border: 0;
   background: transparent;
   color: var(--text-primary);
-  font-size: 1.6rem;
-  font-weight: 800;
+  font-size: 1.5rem;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
   padding-block: 8px;
 }
 
 .price-input::placeholder {
   color: var(--text-secondary);
-  font-weight: 600;
-  font-size: 1.15rem;
+  font-weight: 500;
+  font-size: 1.1rem;
 }
 
 .price-input:focus-visible {
@@ -999,17 +904,16 @@ input:focus-visible,
 }
 
 .add-submit-btn {
-  min-width: 96px;
-  min-height: 60px;
-  padding: 10px 22px;
+  min-width: 92px;
+  min-height: 58px;
+  padding: 10px 20px;
   border-radius: var(--radius-sm);
   border: 2px solid transparent;
   background-color: var(--add-bg);
   color: var(--text-on-vivid);
-  font-size: 1.25rem;
-  font-weight: 800;
+  font-size: 1.2rem;
+  font-weight: 700;
   letter-spacing: 0.08em;
-  box-shadow: 0 3px 0 var(--add-lip);
 }
 
 .add-submit-btn:hover {
@@ -1017,20 +921,19 @@ input:focus-visible,
 }
 
 .add-submit-btn:active {
-  transform: translateY(2px);
-  box-shadow: 0 1px 0 var(--add-lip);
+  transform: scale(0.97);
 }
 
 .form-feedback {
   min-height: 1.4em;
-  font-size: 1rem;
+  font-size: 0.98rem;
   font-weight: 700;
 }
 
 .form-feedback.is-error {
   color: var(--delete-text);
   background-color: var(--delete-bg);
-  border: 1.5px solid var(--clear-border);
+  border: 1.5px solid var(--delete-border);
   border-radius: 10px;
   padding: 10px 14px;
 }
@@ -1038,7 +941,7 @@ input:focus-visible,
 .form-feedback.is-success {
   color: var(--drink-label);
   background-color: var(--drink-tint);
-  border: 1.5px solid var(--drink-bg-top);
+  border: 1.5px solid var(--drink-bg);
   border-radius: 10px;
   padding: 10px 14px;
 }
@@ -1066,7 +969,7 @@ input:focus-visible,
   gap: 12px;
   padding: 10px 12px;
   border-radius: var(--radius-sm);
-  border: 1.5px solid var(--border-gold-soft);
+  border: 1.5px solid var(--border-subtle);
   background-color: var(--bg-page);
 }
 
@@ -1074,22 +977,22 @@ input:focus-visible,
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 88px;
-  min-height: 48px;
+  min-width: 86px;
+  min-height: 46px;
   padding: 6px 14px;
   border-radius: 10px;
   color: var(--text-on-vivid);
-  font-size: 1.45rem;
-  font-weight: 800;
+  font-size: 1.38rem;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 
 .edit-item-price-food {
-  background-color: var(--food-bg-bot);
+  background-color: var(--food-bg);
 }
 
 .edit-item-price-drink {
-  background-color: var(--drink-bg-bot);
+  background-color: var(--drink-bg);
 }
 
 .delete-btn {
@@ -1097,15 +1000,15 @@ input:focus-visible,
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-width: 84px;
-  min-height: 48px;
+  min-width: 82px;
+  min-height: 46px;
   padding: 8px 16px;
   border-radius: 10px;
-  border: 1.8px solid var(--clear-border);
+  border: 1.5px solid var(--delete-border);
   background-color: var(--delete-bg);
   color: var(--delete-text);
-  font-size: 1.05rem;
-  font-weight: 800;
+  font-size: 1.02rem;
+  font-weight: 700;
 }
 
 .delete-btn:hover {
@@ -1113,7 +1016,7 @@ input:focus-visible,
 }
 
 .delete-btn:active {
-  background-color: var(--clear-solid);
+  background-color: var(--delete-solid);
   color: var(--text-on-vivid);
 }
 
@@ -1121,7 +1024,7 @@ input:focus-visible,
   padding: 18px 12px;
   text-align: center;
   color: var(--text-secondary);
-  font-size: 1.05rem;
+  font-size: 1rem;
   font-weight: 600;
   border-radius: var(--radius-sm);
   border: 1.5px dashed var(--border-control);
@@ -1137,18 +1040,18 @@ input:focus-visible,
 }
 
 .reset-trigger-btn {
-  min-height: 48px;
+  min-height: 46px;
   padding: 10px 20px;
-  border-radius: 999px;
-  border: 1.8px solid var(--edit-border);
-  background-color: var(--edit-bg);
-  color: var(--edit-text);
-  font-size: 1rem;
+  border-radius: 12px;
+  border: 1.5px solid var(--border-control);
+  background-color: var(--bg-card);
+  color: var(--text-primary);
+  font-size: 0.98rem;
   font-weight: 700;
 }
 
 .reset-trigger-btn:hover {
-  background-color: var(--edit-bg-hover);
+  background-color: var(--bg-card-hover);
 }
 
 .reset-confirm-box {
@@ -1160,14 +1063,14 @@ input:focus-visible,
   gap: 12px;
   padding: 14px 16px;
   border-radius: var(--radius-sm);
-  border: 2px solid var(--clear-border);
+  border: 1.5px solid var(--delete-border);
   background-color: var(--delete-bg);
 }
 
 .reset-confirm-text {
   color: var(--delete-text);
-  font-size: 1.05rem;
-  font-weight: 800;
+  font-size: 1rem;
+  font-weight: 700;
 }
 
 .reset-confirm-actions {
@@ -1177,21 +1080,21 @@ input:focus-visible,
 
 .reset-yes-btn,
 .reset-cancel-btn {
-  min-height: 48px;
+  min-height: 46px;
   padding: 8px 18px;
   border-radius: 10px;
-  font-size: 1rem;
-  font-weight: 800;
+  font-size: 0.98rem;
+  font-weight: 700;
 }
 
 .reset-yes-btn {
-  border: 2px solid var(--clear-solid);
-  background-color: var(--clear-solid);
+  border: 1.5px solid var(--delete-solid);
+  background-color: var(--delete-solid);
   color: var(--text-on-vivid);
 }
 
 .reset-cancel-btn {
-  border: 2px solid var(--border-control);
+  border: 1.5px solid var(--border-control);
   background-color: var(--bg-card);
   color: var(--text-primary);
 }
@@ -1208,18 +1111,17 @@ input:focus-visible,
   .picker-btn,
   .delete-btn,
   .add-submit-btn {
-    transition: transform 90ms ease-out, background-color 110ms ease-out,
-      box-shadow 90ms ease-out;
+    transition: transform 95ms ease-out, background-color 110ms ease-out;
   }
 
   .price-btn:active,
   .price-btn.is-tapped {
-    transform: translateY(3px) scale(0.97);
+    transform: scale(0.965);
   }
 
   .clear-btn:active,
   .clear-btn.is-tapped {
-    transform: translateY(2px) scale(0.985);
+    transform: scale(0.985);
   }
 
   .summary-value.is-bumped {
@@ -1231,7 +1133,7 @@ input:focus-visible,
       transform: scale(1);
     }
     45% {
-      transform: scale(1.09);
+      transform: scale(1.08);
     }
     100% {
       transform: scale(1);
@@ -1256,8 +1158,6 @@ input:focus-visible,
 
 @media (forced-colors: active) {
   .summary-display,
-  .summary-item,
-  .category-section,
   .price-btn,
   .clear-btn,
   .nav-btn,
@@ -1267,8 +1167,6 @@ input:focus-visible,
   .delete-btn,
   .add-submit-btn {
     border: 2px solid ButtonBorder;
-    box-shadow: none;
-    background-image: none;
   }
 
   .picker-btn.is-selected {
@@ -1281,28 +1179,23 @@ input:focus-visible,
    Responsive Web Design (RWD) — Latest Android, Foldable, iOS & Tablet Models
    ========================================================================== */
 
-/* Ultra-narrow screens / Galaxy Z Fold cover (344px) & 400% zoom reflow (320px) */
+/* Compact & Galaxy Z Fold cover (344px) / 400% zoom reflow (320px) */
 @media (max-width: 359px) {
   .app-shell {
-    padding-inline: 10px;
+    padding-inline: 12px;
   }
 
   .summary-display {
-    gap: 8px;
-    padding: 8px;
+    padding: 14px 14px;
+    min-height: 78px;
   }
 
-  .summary-item {
-    padding: 6px;
-    min-height: 68px;
+  .summary-label {
+    font-size: 0.95rem;
   }
 
   .summary-value {
-    font-size: clamp(1.75rem, 8.2vw, 2.3rem);
-  }
-
-  .category-section {
-    padding: 8px 10px 10px;
+    font-size: clamp(1.7rem, 7.6vw, 2.2rem);
   }
 
   .price-input-row {
@@ -1310,94 +1203,87 @@ input:focus-visible,
   }
 }
 
-/* Standard Flagship Phones (390px - 448px) */
+/* Standard & Large Flagship Phones: iPhone 15/16/Pro (390-402px), Pixel 9 & Galaxy S24+/S25+/Ultra (412px), Pro Max / XL (440-448px) */
 @media (min-width: 390px) {
   .app-shell {
-    padding-top: max(12px, env(safe-area-inset-top));
-    padding-right: max(16px, env(safe-area-inset-right));
-    padding-bottom: max(16px, env(safe-area-inset-bottom));
-    padding-left: max(16px, env(safe-area-inset-left));
+    padding-top: max(18px, env(safe-area-inset-top));
+    padding-right: max(22px, env(safe-area-inset-right));
+    padding-bottom: max(22px, env(safe-area-inset-bottom));
+    padding-left: max(22px, env(safe-area-inset-left));
   }
 
-  .view,
+  .view {
+    gap: 18px;
+  }
+
   .calc-main,
   .pos-board {
-    gap: 14px;
+    gap: 22px;
   }
 
   .summary-display {
-    padding: 12px;
-    gap: 12px;
-  }
-
-  .summary-item {
-    min-height: 86px;
-    padding: 10px 12px;
-  }
-
-  .category-section {
-    padding: 12px 14px 14px;
-    gap: 10px;
+    padding: 24px 26px;
+    min-height: 112px;
   }
 
   .price-grid {
-    gap: 12px;
+    gap: 16px;
   }
 
   .price-btn {
-    min-height: 88px;
+    min-height: 92px;
   }
 
   .clear-btn {
-    min-height: 72px;
+    min-height: 70px;
   }
 }
 
-/* Large Android & iOS Flagships (Pixel 9 / Pro / XL, Galaxy S24+/S25+/Ultra, iPhone 16 Pro Max) */
+/* Large Android & iOS Flagships */
 @media (min-width: 412px) and (max-width: 639px) {
   .summary-value {
-    font-size: clamp(2.4rem, 8.8vw, 3.35rem);
+    font-size: clamp(2.45rem, 8.6vw, 3.4rem);
   }
 
   .price-btn {
-    min-height: 96px;
+    min-height: 98px;
   }
 
+  .price-currency,
   .price-amount {
-    font-size: clamp(2.45rem, 8.8vw, 3.35rem);
+    font-size: clamp(2.2rem, 8vw, 3rem);
   }
 
   .clear-btn {
-    min-height: 76px;
+    min-height: 74px;
   }
 }
 
 /* Unfolded Foldables (Galaxy Z Fold 6 / Pixel 9 Pro Fold: 640px - 743px) */
 @media (min-width: 640px) and (max-width: 743px) {
   .app-shell {
-    padding: 16px 20px 18px;
+    padding: 20px 24px 22px;
   }
 
   .summary-display {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    padding: 14px;
-    gap: 14px;
+    justify-content: space-around;
+    padding: 22px 32px;
+    min-height: 108px;
   }
 
   .summary-value {
-    font-size: clamp(2.75rem, 6.5vw, 3.6rem);
+    font-size: clamp(2.75rem, 6.2vw, 3.6rem);
   }
 
   .pos-board {
     display: grid;
     grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-    gap: 16px;
+    gap: 20px;
     align-items: stretch;
   }
 
   .category-section {
     height: 100%;
-    padding: 14px 16px 16px;
   }
 
   .price-grid-drink {
@@ -1409,15 +1295,16 @@ input:focus-visible,
   }
 
   .price-btn {
-    min-height: 108px;
+    min-height: 110px;
   }
 
+  .price-currency,
   .price-amount {
-    font-size: clamp(2.5rem, 5.5vw, 3.25rem);
+    font-size: clamp(2.35rem, 5vw, 3.1rem);
   }
 
   .clear-btn {
-    min-height: 76px;
+    min-height: 74px;
   }
 
   .edit-lists-grid {
@@ -1428,59 +1315,56 @@ input:focus-visible,
 /* Portrait Tablets (iPad mini, iPad, Galaxy Tab S9/S10, Tab S10 Ultra Portrait) */
 @media (min-width: 744px) {
   .app-shell {
-    padding-top: max(20px, env(safe-area-inset-top));
-    padding-right: max(26px, env(safe-area-inset-right));
-    padding-bottom: max(24px, env(safe-area-inset-bottom));
-    padding-left: max(26px, env(safe-area-inset-left));
+    padding-top: max(26px, env(safe-area-inset-top));
+    padding-right: max(34px, env(safe-area-inset-right));
+    padding-bottom: max(30px, env(safe-area-inset-bottom));
+    padding-left: max(34px, env(safe-area-inset-left));
   }
 
-  .view,
+  .view {
+    gap: 24px;
+  }
+
   .calc-main,
   .pos-board {
-    gap: 20px;
+    gap: 28px;
   }
 
   .brand-title,
   .edit-page-title {
-    font-size: 1.85rem;
+    font-size: 2rem;
+  }
+
+  .brand-icon-img {
+    width: 54px;
+    height: 54px;
+    border-radius: 14px;
   }
 
   .nav-btn {
-    min-width: 108px;
-    min-height: 50px;
-    font-size: 1.15rem;
+    min-width: 104px;
+    min-height: 48px;
+    font-size: 1.1rem;
     padding: 10px 18px;
   }
 
   .summary-display {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    padding: 16px;
-    gap: 18px;
-    border-radius: 26px;
-  }
-
-  .summary-item {
-    min-height: 118px;
-    padding: 14px 20px;
-    border-radius: 18px;
+    justify-content: space-around;
+    padding: 28px 44px;
+    min-height: 136px;
+    border-radius: 24px;
   }
 
   .summary-label {
-    font-size: 1.35rem;
+    font-size: 1.55rem;
   }
 
   .summary-value {
-    font-size: clamp(3.4rem, 6.4vw, 4.65rem);
-  }
-
-  .category-section {
-    padding: 16px 20px 20px;
-    gap: 14px;
-    border-radius: 26px;
+    font-size: clamp(3.4rem, 6.2vw, 4.5rem);
   }
 
   .category-title {
-    font-size: 1.6rem;
+    font-size: 1.65rem;
   }
 
   .category-icon {
@@ -1489,7 +1373,7 @@ input:focus-visible,
   }
 
   .price-grid {
-    gap: 16px;
+    gap: 20px;
   }
 
   .price-grid-food:has(.price-btn:nth-child(5)) {
@@ -1501,49 +1385,52 @@ input:focus-visible,
   }
 
   .price-btn {
-    min-height: 124px;
+    min-height: 130px;
     border-radius: 22px;
-    gap: 4px;
   }
 
-  .price-currency {
-    font-size: clamp(2.1rem, 3.6vw, 2.75rem);
-  }
-
+  .price-currency,
   .price-amount {
-    font-size: clamp(3.4rem, 6.2vw, 4.6rem);
+    font-size: clamp(3rem, 5.4vw, 4.1rem);
   }
 
   .ingot-main {
-    width: 54px;
-    height: 38px;
-    margin-left: -27px;
-    margin-top: -19px;
+    width: 64px;
+    height: 44px;
+    margin-left: -32px;
+    margin-top: -22px;
   }
 
   .sparkle-star {
-    width: 17px;
-    height: 17px;
-    margin-left: -8.5px;
-    margin-top: -8.5px;
+    width: 19px;
+    height: 19px;
+    margin-left: -9.5px;
+    margin-top: -9.5px;
   }
 
-  .sparkle-dot {
-    width: 7px;
-    height: 7px;
-    margin-left: -3.5px;
-    margin-top: -3.5px;
+  .sparkle-star-sm {
+    width: 13px;
+    height: 13px;
+    margin-left: -6.5px;
+    margin-top: -6.5px;
+  }
+
+  .sparkle-ray {
+    width: 3px;
+    height: 18px;
+    margin-left: -1.5px;
+    margin-top: -9px;
   }
 
   .clear-btn {
-    min-height: 84px;
-    font-size: 2.1rem;
+    min-height: 78px;
+    font-size: 1.95rem;
     border-radius: 22px;
   }
 
   .edit-lists-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 20px;
+    gap: 22px;
   }
 
   .edit-card {
@@ -1554,20 +1441,21 @@ input:focus-visible,
 /* Landscape Tablets & Large Android Tablets */
 @media (min-width: 960px) {
   .app-shell {
-    padding-top: max(18px, env(safe-area-inset-top));
-    padding-right: max(30px, env(safe-area-inset-right));
-    padding-bottom: max(22px, env(safe-area-inset-bottom));
-    padding-left: max(30px, env(safe-area-inset-left));
+    padding-top: max(22px, env(safe-area-inset-top));
+    padding-right: max(36px, env(safe-area-inset-right));
+    padding-bottom: max(26px, env(safe-area-inset-bottom));
+    padding-left: max(36px, env(safe-area-inset-left));
   }
 
-  .summary-item {
-    min-height: 108px;
+  .summary-display {
+    min-height: 118px;
+    padding: 22px 48px;
   }
 
   .pos-board {
     display: grid;
     grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-    gap: 22px;
+    gap: 26px;
     align-items: stretch;
   }
 
@@ -1584,33 +1472,28 @@ input:focus-visible,
   }
 
   .price-btn {
-    min-height: 120px;
+    min-height: 124px;
   }
 
   .clear-btn {
-    min-height: 78px;
+    min-height: 76px;
   }
 }
 
 /* Compact Landscape Phones */
 @media (min-width: 560px) and (max-height: 520px) {
   .app-shell {
-    padding-block: 8px;
+    padding-block: 10px;
   }
 
   .view,
   .calc-main {
-    gap: 8px;
+    gap: 10px;
   }
 
   .summary-display {
-    padding: 8px;
-    gap: 8px;
-  }
-
-  .summary-item {
-    min-height: 54px;
-    padding: 4px 10px;
+    min-height: 60px;
+    padding: 10px 18px;
   }
 
   .summary-value {
@@ -1620,12 +1503,7 @@ input:focus-visible,
   .pos-board {
     display: grid;
     grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-    gap: 12px;
-  }
-
-  .category-section {
-    padding: 8px 10px 10px;
-    gap: 6px;
+    gap: 14px;
   }
 
   .price-grid-drink {
@@ -1636,12 +1514,13 @@ input:focus-visible,
     min-height: 64px;
   }
 
+  .price-currency,
   .price-amount {
-    font-size: 1.85rem;
+    font-size: 1.75rem;
   }
 
   .clear-btn {
     min-height: 54px;
-    font-size: 1.3rem;
+    font-size: 1.25rem;
   }
 }
